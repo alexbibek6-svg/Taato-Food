@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAATO FOOD Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff8f1;font-family:Arial;color:#222}
+header{background:#e63920;color:white;padding:20px}
+header h1{margin:0}
+.container{padding:15px;max-width:900px;margin:auto}
+.panel,.order{background:white;padding:16px;margin:14px 0;border-radius:12px;box-shadow:0 2px 8px #ddd}
+input,select{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:8px}
+button{background:#e63920;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer}
+.logout{background:#333;float:right}
+.order h3{color:#e63920}
+.small{color:#666;font-size:14px}
+.hidden{display:none}
+.status{font-weight:bold;color:#e63920}
+</style>
+</head>
+<body>
+
+<header>
+<button class="logout hidden" id="logout" onclick="logout()">Logout</button>
+<h1>🍔 TAATO FOOD</h1>
+<p>Admin Dashboard 🇳🇵</p>
+</header>
+
+<div class="container">
+
+<div class="panel" id="loginBox">
+<h2>Admin Login</h2>
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="loginMessage"></p>
+</div>
+
+<div id="dashboard" class="hidden">
+<div class="panel">
+<h2>📦 Orders Dashboard</h2>
+<button onclick="loadOrders()">Refresh Orders</button>
+<p id="orderMessage">Loading orders...</p>
+</div>
+<div id="orders"></div>
+</div>
+
+</div>
+
+<script>
+const SUPABASE_URL = "https://tfifupglhnnjbnqhzvrb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_epQ-cTMHi2jilX8XQ3vdmA_v_YxKdg-";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("loginMessage");
+
+ if(!email || !password){
+   msg.innerText="Email ra password halnuhos.";
+   return;
+ }
+
+ msg.innerText="Logging in...";
+
+ const {data,error}=await db.auth.signInWithPassword({
+   email,password
+ });
+
+ if(error){
+   msg.innerText=error.message;
+   return;
+ }
+
+ await checkAdmin();
+}
+
+async function checkAdmin(){
+ const {data:{user}}=await db.auth.getUser();
+
+ if(!user){
+   showLogin();
+   return;
+ }
+
+ const {data,error}=await db
+   .from("admin_users")
+   .select("user_id")
+   .eq("user_id",user.id)
+   .maybeSingle();
+
+ if(error || !data){
+   await db.auth.signOut();
+   document.getElementById("loginMessage").innerText=
+     "Admin access छैन। Admin account जाँच गर्नुहोस्।";
+   showLogin();
+   return;
+ }
+
+ document.getElementById("loginBox").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
+ document.getElementById("logout").classList.remove("hidden");
+
+ loadOrders();
+}
+
+function showLogin(){
+ document.getElementById("loginBox").classList.remove("hidden");
+ document.getElementById("dashboard").classList.add("hidden");
+ document.getElementById("logout").classList.add("hidden");
+}
+
+async function loadOrders(){
+ const box=document.getElementById("orders");
+ const msg=document.getElementById("orderMessage");
+
+ msg.innerText="Loading orders...";
+ box.innerHTML="";
+
+ const {data,error}=await db
+   .from("orders")
+   .select("*")
+   .order("created_at",{ascending:false});
+
+ if(error){
+   msg.innerText="Error: "+error.message;
+   return;
+ }
+
+ if(!data || data.length===0){
+   msg.innerText="अहिलेसम्म कुनै Order आएको छैन।";
+   return;
+ }
+
+ msg.innerText="Total Orders: "+data.length;
+
+ data.forEach(order=>{
+   const div=document.createElement("div");
+   div.className="order";
+
+   const title=document.createElement("h3");
+   title.textContent="Order #"+order.id.slice(0,8);
+
+   const customer=document.createElement("p");
+   customer.textContent="Customer: "+order.customer_name;
+
+   const phone=document.createElement("p");
+   phone.textContent="Phone: "+order.phone;
+
+   const address=document.createElement("p");
+   address.textContent="Address: "+order.address;
+
+   const total=document.createElement("p");
+   total.textContent="Total: Rs. "+order.total;
+
+   const date=document.createElement("p");
+   date.className="small";
+   date.textContent="Date: "+new Date(order.created_at).toLocaleString();
+
+   const items=document.createElement("p");
+   items.textContent="Items: "+JSON.stringify(order.items);
+
+   const status=document.createElement("p");
+   status.className="status";
+   status.textContent="Status: "+order.status;
+
+   const select=document.createElement("select");
+
+   [
+    "pending",
+    "accepted",
+    "rejected",
+    "preparing",
+    "out_for_delivery",
+    "delivered",
+    "cancelled"
+   ].forEach(s=>{
+     const option=document.createElement("option");
+     option.value=s;
+     option.textContent=s.replaceAll("_"," ");
+     if(s===order.status) option.selected=true;
+     select.appendChild(option);
+   });
+
+   const update=document.createElement("button");
+   update.textContent="Update Status";
+   update.onclick=()=>updateStatus(order.id,select.value,update);
+
+   div.append(title,customer,phone,address,items,total,date,status,select,update);
+   box.appendChild(div);
+ });
+}
+
+async function updateStatus(id,status,button){
+ button.disabled=true;
+ button.textContent="Updating...";
+
+ const {error}=await db
+   .from("orders")
+   .update({status})
+   .eq("id",id);
+
+ if(error){
+   alert("Update failed: "+error.message);
+ }else{
+   alert("Order status updated!");
+   loadOrders();
+ }
+ button.disabled=false;
+ button.textContent="Update Status";
+}
+
+async function logout(){
+ await db.auth.signOut();
+ showLogin();
+}
+
+db.auth.getSession().then(({data})=>{
+ if(data.session) checkAdmin();
+});
+</script>
+</body>
+</html>

@@ -1,10 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TAATO FOOD Nepal</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fff8f1;font-family:Arial;color:#222}
@@ -19,6 +19,7 @@ h2{padding:0 15px}
 .food h3{margin:9px;font-size:16px}
 .food p{margin:9px;color:#e63920;font-weight:bold}
 button{border:0;background:#e63920;color:white;padding:11px;border-radius:8px;cursor:pointer}
+button:disabled{opacity:.6}
 .food button{width:calc(100% - 18px);margin:9px}
 .panel{background:white;margin:15px;padding:15px;border-radius:14px}
 .panel input{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:8px}
@@ -29,6 +30,7 @@ footer{text-align:center;padding:35px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>🍔 TAATO FOOD</h1>
 <p>Fresh Food, Fast Delivery 🇳🇵</p>
@@ -46,65 +48,148 @@ footer{text-align:center;padding:35px}
 
 <div class="panel">
 <h2>📦 Checkout</h2>
-<input id="customer" placeholder="Your Full Name">
-<input id="phone" placeholder="Mobile Number">
-<input id="address" placeholder="Delivery Address">
-<button onclick="placeOrder()">Place Order</button>
+<input id="customer" placeholder="Your Full Name" maxlength="100">
+<input id="phone" placeholder="Mobile Number" maxlength="20">
+<input id="address" placeholder="Delivery Address" maxlength="500">
+<button id="orderButton" onclick="placeOrder()">Place Order</button>
 <p id="message"></p>
 </div>
 
 <footer>© 2026 TAATO FOOD Nepal</footer>
 
 <script>
+const SUPABASE_URL="https://tfifupglhnnjbnqhzvrb.supabase.co";
+const SUPABASE_KEY="sb_publishable_epQ-cTMHi2jilX8XQ3vdmA_v_YxKdg-";
+
+const db=window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
 const products=[
 {name:"Chicken Burger",price:250,img:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500"},
 {name:"Pizza",price:450,img:"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500"},
 {name:"Momo",price:150,img:"https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=500"},
 {name:"Pasta",price:300,img:"https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=500"}
 ];
+
 let cart={};
 
 function showFoods(items=products){
-document.getElementById("foods").innerHTML=items.map((p)=>`
-<div class="food">
-<img src="${p.img}" alt="${p.name}">
-<h3>${p.name}</h3>
-<p>Rs. ${p.price}</p>
-<button onclick="add('${p.name}')">Add to Cart</button>
-</div>`).join("");
+ document.getElementById("foods").innerHTML=items.map(p=>`
+ <div class="food">
+ <img src="${p.img}" alt="${p.name}">
+ <h3>${p.name}</h3>
+ <p>Rs. ${p.price}</p>
+ <button onclick="add('${p.name}')">Add to Cart</button>
+ </div>`).join("");
 }
+
 function filterFood(){
-let q=document.getElementById("search").value.toLowerCase();
-showFoods(products.filter(p=>p.name.toLowerCase().includes(q)));
+ let q=document.getElementById("search").value.toLowerCase();
+ showFoods(products.filter(p=>p.name.toLowerCase().includes(q)));
 }
+
 function add(name){
-cart[name]=(cart[name]||0)+1;
-showCart();
+ cart[name]=(cart[name]||0)+1;
+ showCart();
 }
+
 function change(name,n){
-cart[name]+=n;
-if(cart[name]<=0)delete cart[name];
-showCart();
+ cart[name]+=n;
+ if(cart[name]<=0)delete cart[name];
+ showCart();
 }
+
 function showCart(){
-let names=Object.keys(cart);
-let total=0;
-document.getElementById("cart").innerHTML=names.length?names.map(name=>{
-let p=products.find(x=>x.name===name);
-total+=p.price*cart[name];
-return `<div class="cart-item"><span>${name} × ${cart[name]}</span><span><button onclick="change('${name}',-1)">−</button> <button onclick="change('${name}',1)">+</button></span></div>`;
-}).join(""):"Your cart is empty.";
-document.getElementById("total").innerText="Total: Rs. "+total;
+ let names=Object.keys(cart);
+ let total=0;
+
+ document.getElementById("cart").innerHTML=names.length?
+ names.map(name=>{
+  let p=products.find(x=>x.name===name);
+  total+=p.price*cart[name];
+
+  return `<div class="cart-item">
+  <span>${name} × ${cart[name]}</span>
+  <span>
+  <button onclick="change('${name}',-1)">−</button>
+  <button onclick="change('${name}',1)">+</button>
+  </span>
+  </div>`;
+ }).join(""):"Your cart is empty.";
+
+ document.getElementById("total").innerText="Total: Rs. "+total;
 }
-function placeOrder(){
-let name=document.getElementById("customer").value.trim();
-let phone=document.getElementById("phone").value.trim();
-let address=document.getElementById("address").value.trim();
-if(!Object.keys(cart).length)return alert("Please add food to cart.");
-if(!name||!phone||!address)return alert("Please fill all details.");
-document.getElementById("message").innerText=
-"Thank you "+name+"! Your order details have been recorded on this page. Please contact the restaurant to confirm your order.";
+
+async function placeOrder(){
+ const button=document.getElementById("orderButton");
+ const message=document.getElementById("message");
+
+ const name=document.getElementById("customer").value.trim();
+ const phone=document.getElementById("phone").value.trim();
+ const address=document.getElementById("address").value.trim();
+
+ const names=Object.keys(cart);
+
+ if(!names.length){
+  alert("Please add food to cart.");
+  return;
+ }
+
+ if(name.length<2 || phone.length<7 || address.length<5){
+  alert("Please enter valid name, phone and address.");
+  return;
+ }
+
+ const items=names.map(name=>{
+  const product=products.find(p=>p.name===name);
+  return {
+   name:product.name,
+   price:product.price,
+   quantity:cart[name]
+  };
+ });
+
+ const total=items.reduce(
+  (sum,item)=>sum+item.price*item.quantity,0
+ );
+
+ button.disabled=true;
+ button.innerText="Placing Order...";
+ message.innerText="Please wait...";
+
+ const {data,error}=await db
+ .from("orders")
+ .insert([{
+  customer_name:name,
+  phone:phone,
+  address:address,
+  items:items,
+  total:total
+ }])
+ .select("id")
+ .single();
+
+ button.disabled=false;
+ button.innerText="Place Order";
+
+ if(error){
+  message.innerText="Order failed: "+error.message;
+  return;
+ }
+
+ message.innerText=
+ "Thank you "+name+"! Your order has been submitted successfully. Order ID: "+data.id.slice(0,8);
+
+ cart={};
+ showCart();
+
+ document.getElementById("customer").value="";
+ document.getElementById("phone").value="";
+ document.getElementById("address").value="";
 }
+
 showFoods();
 showCart();
 </script>

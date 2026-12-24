@@ -1,73 +1,112 @@
 
 <!DOCTYPE html>
-<html lang="ne">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TAATO FOOD</title>
+<title>TAATO FOOD Nepal</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#fff8f0;color:#222}
-header{background:#e63b20;color:white;padding:20px;border-radius:0 0 20px 20px}
-header h1{margin:0;font-size:28px}
-header p{margin:6px 0}
-.search{width:100%;padding:14px;border:0;border-radius:10px;margin-top:15px;font-size:16px}
-h2{padding:0 16px}
-.foods{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px}
-.food{background:white;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px #ddd}
+body{margin:0;background:#fff8f1;font-family:Arial;color:#222}
+header{background:#e63920;color:white;padding:22px;border-radius:0 0 20px 20px}
+header h1{margin:0;font-size:30px}
+header p{margin-bottom:0}
+.search{width:100%;padding:14px;margin-top:15px;border:0;border-radius:10px}
+h2{padding:0 15px}
+.foods{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+.food{background:white;border-radius:13px;overflow:hidden;box-shadow:0 2px 8px #ddd}
 .food img{width:100%;height:125px;object-fit:cover}
-.food h3{margin:9px;font-size:17px}
-.food p{margin:9px;color:#e63b20;font-weight:bold}
-.food button{margin:8px;padding:10px;border:0;background:#e63b20;color:white;border-radius:8px;width:calc(100% - 16px)}
-.cart{position:fixed;bottom:0;background:#222;color:white;width:100%;padding:15px;text-align:center}
+.food h3{margin:9px;font-size:16px}
+.food p{margin:9px;color:#e63920;font-weight:bold}
+button{border:0;background:#e63920;color:white;padding:11px;border-radius:8px;cursor:pointer}
+.food button{width:calc(100% - 18px);margin:9px}
+.panel{background:white;margin:15px;padding:15px;border-radius:14px}
+.panel input{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:8px}
+.cart-item{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0}
+.cart-item button{padding:6px}
+.total{font-size:20px;font-weight:bold;color:#e63920}
+footer{text-align:center;padding:35px}
 </style>
 </head>
 <body>
 <header>
 <h1>🍔 TAATO FOOD</h1>
-<p>Fresh Food, Fast Delivery!</p>
-<p>नेपालमा स्वादिलो खाना अर्डर गर्नुहोस्।</p>
-<input class="search" placeholder="खाना खोज्नुहोस्...">
+<p>Fresh Food, Fast Delivery 🇳🇵</p>
+<input class="search" id="search" placeholder="Search your favourite food..." oninput="filterFood()">
 </header>
 
-<h2>🍕 Our Popular Foods</h2>
-<div class="foods">
-<div class="food">
-<img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500" alt="Burger">
-<h3>Chicken Burger</h3>
-<p>Rs. 250</p>
-<button onclick="add('Chicken Burger',250)">Add to Cart</button>
-</div>
-<div class="food">
-<img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500" alt="Pizza">
-<h3>Pizza</h3>
-<p>Rs. 450</p>
-<button onclick="add('Pizza',450)">Add to Cart</button>
-</div>
-<div class="food">
-<img src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=500" alt="Momo">
-<h3>Momo</h3>
-<p>Rs. 150</p>
-<button onclick="add('Momo',150)">Add to Cart</button>
-</div>
-<div class="food">
-<img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=500" alt="Pasta">
-<h3>Pasta</h3>
-<p>Rs. 300</p>
-<button onclick="add('Pasta',300)">Add to Cart</button>
-</div>
+<h2>🍕 Popular Foods</h2>
+<div class="foods" id="foods"></div>
+
+<div class="panel">
+<h2>🛒 Your Cart</h2>
+<div id="cart">Your cart is empty.</div>
+<p class="total" id="total">Total: Rs. 0</p>
 </div>
 
-<div class="cart" id="cart">🛒 Cart: 0 Items | Rs. 0</div>
+<div class="panel">
+<h2>📦 Checkout</h2>
+<input id="customer" placeholder="Your Full Name">
+<input id="phone" placeholder="Mobile Number">
+<input id="address" placeholder="Delivery Address">
+<button onclick="placeOrder()">Place Order</button>
+<p id="message"></p>
+</div>
+
+<footer>© 2026 TAATO FOOD Nepal</footer>
 
 <script>
-let total=0,count=0;
-function add(name,price){
-total+=price;
-count++;
-document.getElementById('cart').innerText=
-'🛒 Cart: '+count+' Items | Rs. '+total;
+const products=[
+{name:"Chicken Burger",price:250,img:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500"},
+{name:"Pizza",price:450,img:"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500"},
+{name:"Momo",price:150,img:"https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=500"},
+{name:"Pasta",price:300,img:"https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=500"}
+];
+let cart={};
+
+function showFoods(items=products){
+document.getElementById("foods").innerHTML=items.map((p)=>`
+<div class="food">
+<img src="${p.img}" alt="${p.name}">
+<h3>${p.name}</h3>
+<p>Rs. ${p.price}</p>
+<button onclick="add('${p.name}')">Add to Cart</button>
+</div>`).join("");
 }
+function filterFood(){
+let q=document.getElementById("search").value.toLowerCase();
+showFoods(products.filter(p=>p.name.toLowerCase().includes(q)));
+}
+function add(name){
+cart[name]=(cart[name]||0)+1;
+showCart();
+}
+function change(name,n){
+cart[name]+=n;
+if(cart[name]<=0)delete cart[name];
+showCart();
+}
+function showCart(){
+let names=Object.keys(cart);
+let total=0;
+document.getElementById("cart").innerHTML=names.length?names.map(name=>{
+let p=products.find(x=>x.name===name);
+total+=p.price*cart[name];
+return `<div class="cart-item"><span>${name} × ${cart[name]}</span><span><button onclick="change('${name}',-1)">−</button> <button onclick="change('${name}',1)">+</button></span></div>`;
+}).join(""):"Your cart is empty.";
+document.getElementById("total").innerText="Total: Rs. "+total;
+}
+function placeOrder(){
+let name=document.getElementById("customer").value.trim();
+let phone=document.getElementById("phone").value.trim();
+let address=document.getElementById("address").value.trim();
+if(!Object.keys(cart).length)return alert("Please add food to cart.");
+if(!name||!phone||!address)return alert("Please fill all details.");
+document.getElementById("message").innerText=
+"Thank you "+name+"! Your order details have been recorded on this page. Please contact the restaurant to confirm your order.";
+}
+showFoods();
+showCart();
 </script>
 </body>
 </html>

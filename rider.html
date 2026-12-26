@@ -1,192 +1,201 @@
-
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TAATO FOOD – Rider</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-:root{--green:#176b45;--gold:#e8b83e;--bg:#f4f7f3;--ink:#183126}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
-header{background:var(--green);color:white;padding:22px 18px;border-bottom:5px solid var(--gold)}
-header h1{margin:0;font-size:23px}header p{margin:6px 0 0;color:#e9f4ed}
-main{max-width:650px;margin:18px auto;padding:0 14px}.card{background:white;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 3px 14px #163b2412}
-h2{font-size:19px;margin:0 0 14px}label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
-input,select{width:100%;padding:13px;border:1px solid #cbd8ce;border-radius:9px;font-size:16px;background:white}
-button{border:0;border-radius:10px;padding:13px 16px;font-size:15px;font-weight:700;background:var(--green);color:white;margin-top:12px;width:100%}
-button.gold{background:var(--gold);color:#263322}button.secondary{background:#e9f1eb;color:var(--green)}
-.small{font-size:13px;color:#64746a;line-height:1.5}.hidden{display:none!important}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#eef5ef;border-radius:12px;padding:14px}.stat b{font-size:22px;display:block;margin-top:5px}
-.order{border:1px solid #e0e9e1;border-radius:12px;padding:13px;margin:10px 0}.order button{width:auto;margin-right:6px;padding:10px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TAATO FOOD – Rider</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--green:#176b4a;--green2:#e8f3ec;--gold:#e7c64b;--ink:#18352b;--muted:#68756f;--bg:#f3f7f3;--white:#fff;--danger:#a32929}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial, sans-serif}
+    header{background:var(--green);color:white;padding:24px 20px 20px;border-bottom:7px solid var(--gold)}header h1{font-size:25px;margin:0 0 8px}header p{margin:0;color:#e5f2e9;font-size:16px}
+    main{max-width:760px;margin:22px auto;padding:0 14px 40px}.card{background:var(--white);border-radius:20px;padding:22px;margin-bottom:18px;box-shadow:0 5px 20px #173c2810}
+    h2{font-size:21px;margin:0 0 16px}.muted{color:var(--muted)}input,button{width:100%;font-size:16px;border-radius:12px;padding:14px;border:1px solid #d7e1da;margin:7px 0}button{background:var(--green);color:white;border:0;font-weight:700;cursor:pointer}button.secondary{background:var(--green2);color:var(--green)}button:disabled{opacity:.55;cursor:not-allowed}
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.stat{background:#edf5ef;border-radius:16px;padding:18px}.stat span{display:block;margin-bottom:8px}.stat strong{font-size:28px}
+    .order{border:1px solid #dce5df;border-radius:16px;padding:18px;margin:12px 0}.order h3{font-size:16px;overflow-wrap:anywhere;margin:0 0 10px}.order p{margin:7px 0;line-height:1.45}.order button{max-width:240px;margin-top:12px}.hidden{display:none!important}.notice{padding:12px;border-radius:12px;background:#fff5d9;color:#6d5410;margin:12px 0}.error{color:var(--danger);white-space:pre-wrap}.success{color:var(--green)}
+    @media(max-width:420px){header h1{font-size:22px}.card{padding:18px}.stats{gap:8px}.stat{padding:14px}}
+  </style>
 </head>
 <body>
 <header><h1>🛵 TAATO FOOD – Rider</h1><p>Nepal • Rider Partner Dashboard</p></header>
 <main>
-<section id="authArea">
-<div class="card">
-<h2>Rider Login / Registration</h2>
-<p class="small">आफ्नो मोबाइल नम्बरबाट OTP लिनुहोस्। नयाँ Rider ले OTP verify गरेपछि आफ्नो नाम र बाइक विवरणसहित आवेदन दिन सक्छ।</p>
-<label>Mobile number (with country code)</label>
-<input id="phone" placeholder="+97798XXXXXXXX" autocomplete="tel">
-<button id="sendOtp">Send OTP</button>
-<label>OTP code</label><input id="otp" inputmode="numeric" placeholder="Enter OTP">
-<button id="verifyOtp" class="gold">Verify OTP</button>
-<div id="authMsg" class="small"></div>
-</div>
-<div id="applicationCard" class="card hidden">
-<h2>Rider Application</h2>
-<label>Your chosen rider name</label><input id="riderName" placeholder="Your name">
-<label>Vehicle type</label>
-<select id="vehicleType">
-<option value="Bike">Bike</option>
-<option value="Scooter">Scooter</option>
-<option value="Bicycle">Bicycle</option>
-<option value="Other">Other</option>
-</select>
-<label>Vehicle name / model</label><input id="vehicleModel" placeholder="e.g. Pulsar 220">
-<label>Vehicle number (optional)</label><input id="vehicleNumber" placeholder="e.g. प्रदेश ०२-००१ प १२३४">
-<button id="submitApplication">Submit application</button>
-<div id="applicationMsg" class="small"></div>
-</div>
-</section>
-<section id="dashboard" class="hidden">
-<div class="card">
-<h2 id="greeting">Namaste, Rider!</h2><div id="vehicleInfo" class="small"></div>
-<div class="grid" style="margin-top:14px">
-<div class="stat">Assigned orders<b id="assignedCount">0</b></div>
-<div class="stat">Delivered orders<b id="deliveredCount">0</b></div>
-</div>
-<button class="secondary" id="refresh">Refresh dashboard</button>
-<button class="secondary" id="logout">Log out</button>
-</div>
-<div class="card"><h2>My assigned orders</h2><div id="ordersList" class="small">Loading…</div></div>
-<div class="card">
-<h2>Weekly bonus</h2>
-<p class="small">५० सफल delivery पूरा गरेपछि सोही Rider ले NPR 100 weekly bonus पाउने नियम लागू हुन्छ।</p>
-<div id="bonusInfo" class="small">Bonus details will appear here when available.</div>
-</div>
-</section>
+  <section class="card" id="loginCard">
+    <h2>Rider Login</h2>
+    <p class="muted">आफ्नो दर्ता भएको मोबाइल नम्बरबाट OTP लिनुहोस्।</p>
+    <input id="phoneInput" type="tel" placeholder="Mobile number (with country code)" autocomplete="tel">
+    <button id="sendOtpBtn">Send OTP</button>
+    <div id="otpArea" class="hidden"><input id="otpInput" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter OTP"><button id="verifyOtpBtn">Verify OTP & Login</button></div>
+    <p id="loginMessage" class="muted"></p>
+  </section>
+
+  <section class="card hidden" id="profileCard">
+    <h2 id="greeting">Namaste, Rider!</h2>
+    <p class="muted" id="vehicleText"></p>
+    <div class="stats">
+      <div class="stat"><span>Assigned orders</span><strong id="assignedCount">0</strong></div>
+      <div class="stat"><span>Delivered orders</span><strong id="deliveredCount">0</strong></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>Delivery earnings</span><strong id="earnings">NPR 0</strong></div>
+      <div class="stat"><span>Weekly successful deliveries</span><strong id="weeklyCount">0</strong></div>
+    </div>
+    <button class="secondary" id="refreshBtn">Refresh dashboard</button>
+    <button class="secondary" id="logoutBtn">Log out</button>
+    <p id="dashboardMessage" class="muted"></p>
+  </section>
+
+  <section class="card hidden" id="ordersCard">
+    <h2>My assigned orders</h2>
+    <div id="ordersList"></div>
+  </section>
+
+  <section class="card hidden" id="bonusCard">
+    <h2>Weekly bonus</h2>
+    <p>५० सफल delivery पूरा गरेपछि सोही Rider ले NPR 100 weekly bonus पाउने नियम लागू हुन्छ।</p>
+    <p class="muted" id="bonusText">यो हप्ताको सफल delivery संख्या माथि देखाइएको छ।</p>
+  </section>
 </main>
 <script>
-const SUPABASE_URL = "https://tfifupglhnnjbnqhzvrb.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_epQ-cTMHi2jilX8XQ3vdmA_v_YxKdg-";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-let currentUser = null;
-const $ = id => document.getElementById(id);
-function msg(id,text){$(id).textContent=text;}
-function show(id){$(id).classList.remove('hidden');}
-function hide(id){$(id).classList.add('hidden');}
+(() => {
+  'use strict';
+  const SUPABASE_URL = 'https://tfifupglhnnjbnqhzvrb.supabase.co';
+  // GitHub मा राख्नुअघि यहाँ आफ्नो हालको Supabase publishable/anon key राख्नुहोस्।
+  const SUPABASE_ANON_KEY = 'PASTE_YOUR_EXISTING_SUPABASE_PUBLISHABLE_KEY_HERE';
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  let currentUser = null;
+  let busy = false;
 
-$('sendOtp').onclick=async()=>{
- const phone=$('phone').value.trim();
- if(!phone){msg('authMsg','Please enter your mobile number.');return;}
- const {error}=await db.auth.signInWithOtp({phone});
- msg('authMsg',error?error.message:'OTP sent. Please check your phone.');
-};
+  const $ = id => document.getElementById(id);
+  const show = (id, yes) => $(id).classList.toggle('hidden', !yes);
+  const msg = (id, text, cls='muted') => { $(id).className = cls; $(id).textContent = text || ''; };
+  const money = n => `NPR ${Number(n || 0).toLocaleString('en-IN')}`;
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-$('verifyOtp').onclick=async()=>{
- const phone=$('phone').value.trim(), token=$('otp').value.trim();
- const {data,error}=await db.auth.verifyOtp({phone,token,type:'sms'});
- if(error){msg('authMsg',error.message);return;}
- currentUser=data.user;
- await loadRider();
-};
-
-$('submitApplication').onclick=async()=>{
- if(!currentUser){msg('applicationMsg','Please verify OTP first.');return;}
- const rider_name=$('riderName').value.trim();
- const vehicle_type=$('vehicleType').value+' - '+$('vehicleModel').value.trim();
- const vehicle_number=$('vehicleNumber').value.trim()||null;
- if(!rider_name||!$('vehicleModel').value.trim()){
-  msg('applicationMsg','Please enter your rider name and vehicle model.');return;
- }
- const {error}=await db.from('rider_applications').upsert({
-  user_id:currentUser.id,
-  rider_name,
-  phone_number:$('phone').value.trim(),
-  vehicle_type,
-  vehicle_number,
-  status:'pending',
-  updated_at:new Date().toISOString()
- },{onConflict:'user_id'});
- msg('applicationMsg',error?error.message:'Application submitted. Please wait for Super Admin approval.');
-};
-
-async function loadRider(){
- hide('authArea');show('dashboard');
- const {data:profile,error}=await db.from('rider_users')
-  .select('rider_name,vehicle_type,vehicle_number')
-  .eq('user_id',currentUser.id).maybeSingle();
-
- if(error){
-  show('authArea');hide('dashboard');
-  msg('authMsg',error.message);return;
- }
- if(!profile){
-  hide('dashboard');show('authArea');show('applicationCard');
-  const {data:app}=await db.from('rider_applications')
-   .select('status').eq('user_id',currentUser.id).maybeSingle();
-  msg('applicationMsg',app?.status==='rejected'
-   ?'Your application was rejected. Please contact support.'
-   :'Your application is awaiting Super Admin approval.');
-  return;
- }
- hide('authArea');show('dashboard');
- $('greeting').textContent='Namaste, '+(profile.rider_name||'Rider')+'!';
- $('vehicleInfo').textContent=[profile.vehicle_type,profile.vehicle_number].filter(Boolean).join(' • ');
- await loadOrders();
-}
-
-async function loadOrders(){
- $('ordersList').textContent='Loading…';
- const {data,error}=await db.from('orders').select('*')
-  .eq('rider_id',currentUser.id).order('created_at',{ascending:false});
- if(error){$('ordersList').textContent='Could not load orders: '+error.message;return;}
- const rows=data||[];
- $('assignedCount').textContent=rows.filter(x=>!['delivered','cancelled'].includes(String(x.delivery_status||'').toLowerCase())).length;
- $('deliveredCount').textContent=rows.filter(x=>String(x.delivery_status||'').toLowerCase()==='delivered').length;
- if(!rows.length){$('ordersList').textContent='No orders assigned yet.';return;}
- $('ordersList').innerHTML='';
- rows.forEach(o=>{
-  const div=document.createElement('div');div.className='order';
-  const title=document.createElement('b');
-  title.textContent='Order #'+(o.id||o.order_number||'');
-  const details=document.createElement('p');
-  details.textContent='Status: '+(o.delivery_status||'waiting')+' • Delivery: NPR '+(o.delivery_charge||0);
-  div.append(title,details);
-  const status=String(o.delivery_status||'').toLowerCase();
-  if(status!=='delivered'&&status!=='cancelled'){
-   const next=status==='picked_up'?'delivered':'picked_up';
-   const btn=document.createElement('button');
-   btn.textContent=next==='picked_up'?'Mark Picked Up':'Mark Delivered';
-   btn.onclick=()=>updateOrder(o.id,next);
-   div.append(btn);
+  function showLoggedOut() {
+    show('loginCard', true); show('profileCard', false); show('ordersCard', false); show('bonusCard', false);
   }
-  $('ordersList').append(div);
- });
-}
+  function showLoggedIn() {
+    show('loginCard', false); show('profileCard', true); show('ordersCard', true); show('bonusCard', true);
+  }
 
-async function updateOrder(id,status){
- const updates={delivery_status:status};
- if(status==='picked_up')updates.picked_up_at=new Date().toISOString();
- if(status==='delivered')updates.delivered_at=new Date().toISOString();
- const {error}=await db.from('orders').update(updates)
-  .eq('id',id).eq('rider_id',currentUser.id);
- if(error)alert(error.message);else await loadOrders();
-}
+  async function loadDashboard() {
+    if (!currentUser) return;
+    msg('dashboardMessage', 'Loading…');
+    const { data: rider, error: riderError } = await db.from('rider_users')
+      .select('user_id,rider_name,phone_number,vehicle_type,vehicle_number')
+      .eq('user_id', currentUser.id).maybeSingle();
+    if (riderError) { msg('dashboardMessage', 'Rider profile error: ' + riderError.message, 'error'); return; }
+    if (!rider) { msg('dashboardMessage', 'तपाईंको Rider profile भेटिएन। Admin approval जाँच गर्नुहोस्।', 'error'); return; }
 
-$('refresh').onclick=loadOrders;
-$('logout').onclick=async()=>{
- await db.auth.signOut();currentUser=null;
- show('authArea');hide('dashboard');hide('applicationCard');
- msg('authMsg','Logged out.');
-};
+    $('greeting').textContent = 'Namaste, ' + (rider.rider_name || 'Rider') + '!';
+    $('vehicleText').textContent = [rider.vehicle_type, rider.vehicle_number].filter(Boolean).join(' • ');
 
-(async()=>{
- const {data}=await db.auth.getSession();
- if(data.session){currentUser=data.session.user;await loadRider();}
+    const { data: orders, error } = await db.from('orders').select('*')
+      .eq('rider_id', currentUser.id).order('created_at', {ascending:false});
+    if (error) { msg('dashboardMessage', 'Orders load भएन: ' + error.message, 'error'); return; }
+    const rows = orders || [];
+    const delivered = rows.filter(o => o.delivery_status === 'delivered' || o.status === 'delivered');
+    const active = rows.filter(o => !delivered.includes(o));
+    const now = new Date();
+    const monday = new Date(now); monday.setHours(0,0,0,0); monday.setDate(monday.getDate() - ((monday.getDay()+6)%7));
+    const weekly = delivered.filter(o => o.delivered_at && new Date(o.delivered_at) >= monday);
+    const earnings = delivered.reduce((sum,o) => sum + Number(o.delivery_charge || 0), 0);
+    $('assignedCount').textContent = active.length;
+    $('deliveredCount').textContent = delivered.length;
+    $('earnings').textContent = money(earnings);
+    $('weeklyCount').textContent = weekly.length;
+    $('bonusText').textContent = weekly.length >= 50 ? 'यो हप्ता ५० सफल delivery पुगेको छ। NPR 100 bonus eligibility बनेको छ; Admin settlement पुष्टि आवश्यक छ।' : `यो हप्ता ${weekly.length}/50 सफल delivery पूरा भयो।`;
+    renderOrders(rows);
+    msg('dashboardMessage', 'Dashboard updated.', 'success');
+  }
+
+  function renderOrders(rows) {
+    const list = $('ordersList');
+    if (!rows.length) { list.innerHTML = '<p class="muted">No orders assigned yet.</p>'; return; }
+    list.innerHTML = rows.map(o => {
+      const delivered = o.delivery_status === 'delivered' || o.status === 'delivered';
+      const picked = o.delivery_status === 'picked_up' || o.status === 'out_for_delivery';
+      const orderNo = String(o.id || '').slice(0,8);
+      const status = o.delivery_status || o.status || 'waiting';
+      let action = '';
+      if (!delivered && !picked) action = `<button data-action="pickup" data-id="${escapeHtml(o.id)}">Mark Picked Up</button>`;
+      else if (!delivered && picked) action = `<button data-action="delivered" data-id="${escapeHtml(o.id)}">Mark Delivered</button>`;
+      const items = typeof o.items === 'string' ? o.items : JSON.stringify(o.items ?? []);
+      return `<article class="order"><h3>Order #${escapeHtml(orderNo)}</h3>
+        <p><b>Status:</b> ${escapeHtml(status)} • <b>Delivery charge:</b> ${o.delivery_charge == null ? 'Not set' : money(o.delivery_charge)}</p>
+        ${o.customer_name ? `<p><b>Customer:</b> ${escapeHtml(o.customer_name)}</p>` : ''}
+        ${o.phone ? `<p><b>Phone:</b> ${escapeHtml(o.phone)}</p>` : ''}
+        ${o.address ? `<p><b>Address:</b> ${escapeHtml(o.address)}</p>` : ''}
+        ${o.items ? `<p><b>Items:</b> ${escapeHtml(items)}</p>` : ''}
+        ${action}
+      </article>`;
+    }).join('');
+  }
+
+  async function updateOrder(orderId, action) {
+    if (busy || !currentUser) return;
+    busy = true;
+    const buttons = [...document.querySelectorAll('button[data-id]')]; buttons.forEach(b => b.disabled = true);
+    try {
+      const { data: existing, error: readError } = await db.from('orders').select('id,rider_id,status,delivery_status')
+        .eq('id', orderId).eq('rider_id', currentUser.id).single();
+      if (readError) throw readError;
+      let patch;
+      if (action === 'pickup') {
+        if (existing.delivery_status === 'picked_up' || existing.delivery_status === 'delivered' || existing.status === 'out_for_delivery' || existing.status === 'delivered') {
+          throw new Error('यो order पहिले नै pickup भएको छ वा delivery सकिएको छ।');
+        }
+        patch = { status: 'out_for_delivery', delivery_status: 'picked_up', picked_up_at: new Date().toISOString() };
+      } else {
+        if (!(existing.delivery_status === 'picked_up' || existing.status === 'out_for_delivery')) {
+          throw new Error('पहिले Mark Picked Up गर्नुहोस्।');
+        }
+        patch = { status: 'delivered', delivery_status: 'delivered', delivered_at: new Date().toISOString() };
+      }
+      const { error: updateError } = await db.from('orders').update(patch)
+        .eq('id', orderId).eq('rider_id', currentUser.id);
+      if (updateError) throw updateError;
+      msg('dashboardMessage', action === 'pickup' ? 'Pickup status updated.' : 'Delivery completed successfully.', 'success');
+      await loadDashboard();
+    } catch (e) {
+      msg('dashboardMessage', e.message || 'Order update failed.', 'error');
+    } finally {
+      busy = false;
+      [...document.querySelectorAll('button[data-id]')].forEach(b => b.disabled = false);
+    }
+  }
+
+  $('sendOtpBtn').addEventListener('click', async () => {
+    const phone = $('phoneInput').value.trim();
+    if (!phone) return msg('loginMessage', 'मोबाइल नम्बर लेख्नुहोस्।', 'error');
+    msg('loginMessage', 'OTP पठाउँदै…');
+    const { error } = await db.auth.signInWithOtp({ phone });
+    if (error) return msg('loginMessage', error.message, 'error');
+    show('otpArea', true); msg('loginMessage', 'OTP पठाइयो। SMS मा आएको OTP राख्नुहोस्।', 'success');
+  });
+  $('verifyOtpBtn').addEventListener('click', async () => {
+    const phone = $('phoneInput').value.trim(), token = $('otpInput').value.trim();
+    if (!phone || !token) return msg('loginMessage', 'मोबाइल नम्बर र OTP दुवै राख्नुहोस्।', 'error');
+    msg('loginMessage', 'Login जाँच हुँदैछ…');
+    const { data, error } = await db.auth.verifyOtp({ phone, token, type:'sms' });
+    if (error) return msg('loginMessage', error.message, 'error');
+    currentUser = data.user; showLoggedIn(); await loadDashboard();
+  });
+  $('refreshBtn').addEventListener('click', loadDashboard);
+  $('logoutBtn').addEventListener('click', async () => { await db.auth.signOut(); currentUser = null; showLoggedOut(); msg('loginMessage', 'Logged out.'); });
+  $('ordersList').addEventListener('click', e => {
+    const b = e.target.closest('button[data-action]'); if (b) updateOrder(b.dataset.id, b.dataset.action);
+  });
+
+  (async () => {
+    if (SUPABASE_ANON_KEY === 'PASTE_YOUR_EXISTING_SUPABASE_PUBLISHABLE_KEY_HERE') {
+      msg('loginMessage', 'GitHub मा राख्नुअघि SUPABASE_ANON_KEY मा आफ्नो हालको publishable key राख्नुहोस्।', 'error');
+      return;
+    }
+    const { data } = await db.auth.getSession();
+    if (data.session?.user) { currentUser = data.session.user; showLoggedIn(); await loadDashboard(); }
+    else showLoggedOut();
+  })();
 })();
 </script>
 </body>

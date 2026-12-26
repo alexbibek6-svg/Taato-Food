@@ -3,160 +3,319 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TAATO FOOD - Rider</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAATO FOOD - Rider Partner</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root{--green:#124b32;--green2:#176b43;--gold:#d8ad28;--bg:#f3f7f2;--ink:#183b29}
 *{box-sizing:border-box}
-body{margin:0;background:#f3f7f2;font-family:Arial,sans-serif;color:#183b29}
-header{background:#124b32;color:#fff;padding:22px}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
+header{background:var(--green);color:#fff;padding:20px 18px}
 header h2{margin:0;color:#f4cf55}
-main{max-width:600px;margin:auto;padding:18px}
-.card{background:white;padding:20px;border-radius:15px;margin:15px 0;box-shadow:0 2px 10px #0001}
-input,button{width:100%;padding:14px;margin:8px 0;border-radius:9px;font-size:16px}
-input{border:1px solid #ccc}
-button{background:#176b43;color:white;border:0;font-weight:bold}
-button:disabled{opacity:.5}
-.small{color:#65756b;font-size:13px}
-.order{border-left:4px solid #d8ad28}
+header p{margin:7px 0 0}
+main{max-width:650px;margin:auto;padding:14px}
+.card{background:#fff;padding:17px;border-radius:15px;margin:13px 0;box-shadow:0 2px 10px #0001}
+input,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;font-size:16px}
+input{border:1px solid #cbd5cc}
+button{background:var(--green2);color:#fff;border:0;font-weight:bold;cursor:pointer}
+button.secondary{background:#e9f1eb;color:var(--green)}
+button.gold{background:var(--gold);color:#19351f}
+button:disabled{opacity:.5;cursor:not-allowed}
+.small{color:#65756b;font-size:13px;line-height:1.5}
 #dashboard{display:none}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#f1f7f1;padding:13px;border-radius:11px}
+.stat strong{display:block;font-size:21px;margin-top:5px}
+.order{border-left:4px solid var(--gold)}
+.order h4{margin:0 0 8px}
+.order p{margin:6px 0;overflow-wrap:anywhere}
+.pill{display:inline-block;background:#e8f2e9;color:#176b43;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:bold}
+.tabs{display:flex;gap:8px}
+.tabs button{flex:1;font-size:14px;padding:11px 5px}
+.tabs button.active{background:var(--gold);color:#19351f}
+.notice{padding:11px;border-radius:9px;background:#fff7db;color:#5c4a12;margin:10px 0}
+.error{color:#a52828}.success{color:#176b43}
+hr{border:0;border-top:1px solid #e6ece6;margin:14px 0}
+footer{text-align:center;color:#7b897e;font-size:12px;padding:20px}
 </style>
 </head>
 <body>
 <header>
-<h2>TAATO FOOD</h2>
-<p>Rider Partner Dashboard</p>
+  <h2>TAATO FOOD</h2>
+  <p>Rider Partner Dashboard</p>
 </header>
 
 <main>
-<section id="login" class="card">
-<h3>Rider Login</h3>
-<p class="small">Enter your registered phone number.</p>
-<input id="phone" placeholder="Phone number with country code" value="+917058744365">
-<button id="send" onclick="sendOTP()">Send OTP</button>
-<input id="otp" placeholder="Enter 6 digit OTP">
-<button onclick="verifyOTP()">Verify & Login</button>
-<p id="message"></p>
-</section>
+  <section id="login" class="card">
+    <h3>Rider Login</h3>
+    <p class="small">Use the mobile number registered by TAATO FOOD. Include country code, for example +97798XXXXXXXX.</p>
+    <label for="phone">Mobile number</label>
+    <input id="phone" type="tel" placeholder="+97798XXXXXXXX" autocomplete="tel">
+    <button id="sendBtn" onclick="sendOTP()">Send OTP</button>
+    <div id="otpArea" style="display:none">
+      <label for="otp">Enter OTP</label>
+      <input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit OTP">
+      <button onclick="verifyOTP()">Verify OTP & Login</button>
+    </div>
+    <p id="loginMessage" class="small" aria-live="polite"></p>
+  </section>
 
-<section id="dashboard">
-<div class="card">
-<h3>Welcome, Rider!</h3>
-<p id="riderid" class="small"></p>
-<button onclick="loadOrders()">Refresh Orders</button>
-<button onclick="logout()">Logout</button>
-</div>
-<div class="card">
-<h3>My Assigned Orders</h3>
-<div id="orders">Loading...</div>
-</div>
-</section>
+  <section id="dashboard">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div><h3 style="margin:0">Namaste, Rider!</h3><p id="riderPhone" class="small"></p></div>
+        <button class="secondary" style="width:auto;padding:10px 13px" onclick="logout()">Logout</button>
+      </div>
+      <div id="accountMessage" class="notice" style="display:none"></div>
+    </div>
+
+    <div class="card">
+      <h3>My Summary</h3>
+      <div class="stats">
+        <div class="stat"><span class="small">Completed deliveries</span><strong id="completedCount">0</strong></div>
+        <div class="stat"><span class="small">Delivery earnings</span><strong id="earnings">NPR 0</strong></div>
+        <div class="stat"><span class="small">This week's deliveries</span><strong id="weekCount">0 / 50</strong></div>
+        <div class="stat"><span class="small">Weekly bonus</span><strong id="bonus">NPR 0</strong></div>
+      </div>
+      <p class="small">Weekly bonus: NPR 100 after this rider personally completes 50 successful deliveries from Monday to Sunday. Delivery charge is counted separately from food amount.</p>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button id="activeTab" class="active" onclick="showTab('active')">Assigned Orders</button>
+        <button id="historyTab" class="secondary" onclick="showTab('history')">Delivery History</button>
+      </div>
+      <div id="activePanel">
+        <h3>My Assigned Orders</h3>
+        <div id="orders"><p class="small">Loading orders...</p></div>
+      </div>
+      <div id="historyPanel" style="display:none">
+        <h3>Completed Delivery History</h3>
+        <div id="history"><p class="small">Loading history...</p></div>
+      </div>
+      <button class="secondary" onclick="loadDashboard()">Refresh</button>
+    </div>
+  </section>
 </main>
+
+<footer>TAATO FOOD Nepal · Rider Partner</footer>
 
 <script>
 const SUPABASE_URL = "https://tfifupglhnnjbnqhzvrb.supabase.co";
-const SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE";
+const SUPABASE_PUBLISHABLE_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
-);
+let currentUser = null;
+let allOrders = [];
 
-const msg = document.getElementById("message");
+const byId = id => document.getElementById(id);
+const message = (text, type="small") => {
+  byId("loginMessage").className = type;
+  byId("loginMessage").textContent = text;
+};
+const money = n => "NPR " + Number(n || 0).toLocaleString("en-IN", {maximumFractionDigits:2});
+const safe = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[ch]));
+const dateText = value => value ? new Date(value).toLocaleString() : "—";
 
 async function sendOTP(){
-  const phone = document.getElementById("phone").value.trim();
-  msg.textContent = "Sending OTP...";
+  const phone = byId("phone").value.trim();
+  if(!/^\+[1-9]\d{7,14}$/.test(phone)){
+    message("Enter a valid mobile number with country code, e.g. +97798XXXXXXXX.","error");
+    return;
+  }
+  if(SUPABASE_PUBLISHABLE_KEY.includes("PASTE_YOUR")){
+    message("First add your Supabase Publishable Key in rider.html, then try again.","error");
+    return;
+  }
+  byId("sendBtn").disabled = true;
+  message("Sending OTP...");
   const {error} = await db.auth.signInWithOtp({phone});
-  msg.textContent = error ? error.message : "OTP request sent. Enter your OTP.";
+  byId("sendBtn").disabled = false;
+  if(error){message(error.message,"error");return;}
+  byId("otpArea").style.display = "block";
+  message("OTP sent. Check your SMS and enter the code.","success");
 }
 
 async function verifyOTP(){
-  const phone = document.getElementById("phone").value.trim();
-  const token = document.getElementById("otp").value.trim();
-  msg.textContent = "Checking OTP...";
-  const {data,error} = await db.auth.verifyOtp({
-    phone, token, type:"sms"
-  });
-  if(error){
-    msg.textContent = error.message;
-    return;
-  }
-  await showDashboard(data.user);
+  const phone = byId("phone").value.trim();
+  const token = byId("otp").value.trim();
+  if(!token){message("Enter the OTP received by SMS.","error");return;}
+  message("Verifying OTP...");
+  const {data,error} = await db.auth.verifyOtp({phone,token,type:"sms"});
+  if(error){message(error.message,"error");return;}
+  currentUser = data.user;
+  await openDashboard();
 }
 
-async function showDashboard(user){
-  const {data:rider,error} = await db
-    .from("rider_users")
-    .select("user_id")
-    .eq("user_id",user.id)
-    .maybeSingle();
-
-  if(error){
-    msg.textContent = "Rider account check failed: " + error.message;
-    return;
-  }
-  if(!rider){
-    msg.textContent = "Login successful, but Rider account is not registered by Admin yet.";
-    await db.auth.signOut();
-    return;
-  }
-
-  document.getElementById("login").style.display="none";
-  document.getElementById("dashboard").style.display="block";
-  document.getElementById("riderid").textContent="Rider ID: "+user.id;
-  loadOrders();
-}
-
-async function loadOrders(){
-  const {data:{user}} = await db.auth.getUser();
-  if(!user)return;
-
-  const box=document.getElementById("orders");
-  box.textContent="Loading orders...";
-
-  const {data,error}=await db
-    .from("orders")
-    .select("id,customer_name,phone,address,total,delivery_status,created_at")
-    .eq("rider_id",user.id)
-    .order("created_at",{ascending:false});
-
-  if(error){
-    box.textContent="Could not load orders: "+error.message;
-    return;
-  }
-  if(!data.length){
-    box.textContent="No assigned orders yet.";
-    return;
-  }
-
-  box.innerHTML="";
-  data.forEach(o=>{
-    const div=document.createElement("div");
-    div.className="card order";
-    const title=document.createElement("h3");
-    title.textContent="Order #"+o.id;
-    const details=document.createElement("p");
-    details.textContent="Customer: "+(o.customer_name||"")+
-      " | Phone: "+(o.phone||"")+
-      " | Address: "+(o.address||"")+
-      " | Total: NPR "+o.total+
-      " | Delivery: "+(o.delivery_status||"waiting");
-    div.append(title,details);
-    box.appendChild(div);
-  });
+async function openDashboard(){
+  byId("login").style.display = "none";
+  byId("dashboard").style.display = "block";
+  byId("riderPhone").textContent = currentUser.phone || "";
+  await loadDashboard();
 }
 
 async function logout(){
   await db.auth.signOut();
-  location.reload();
+  currentUser = null;
+  allOrders = [];
+  byId("dashboard").style.display = "none";
+  byId("login").style.display = "block";
+  byId("otpArea").style.display = "none";
+  byId("otp").value = "";
+  message("You have logged out.","success");
 }
 
-async function restoreSession(){
-  const {data:{user}}=await db.auth.getUser();
-  if(user) await showDashboard(user);
+function mondayStart(){
+  const d = new Date();
+  d.setHours(0,0,0,0);
+  const day = (d.getDay()+6)%7;
+  d.setDate(d.getDate()-day);
+  return d;
 }
-restoreSession();
+
+async function loadDashboard(){
+  if(!currentUser) return;
+  byId("orders").innerHTML = '<p class="small">Loading assigned orders...</p>';
+  byId("history").innerHTML = '<p class="small">Loading history...</p>';
+
+  const {data:rider,error:riderError} = await db
+    .from("rider_users").select("user_id").eq("user_id",currentUser.id).maybeSingle();
+
+  if(riderError){
+    byId("accountMessage").style.display = "block";
+    byId("accountMessage").textContent = "Could not verify rider registration: " + riderError.message;
+    byId("orders").innerHTML = '<p class="error">Rider account check failed.</p>';
+    return;
+  }
+  if(!rider){
+    byId("accountMessage").style.display = "block";
+    byId("accountMessage").textContent = "Your phone login is successful, but this user is not registered as an approved TAATO FOOD rider yet. Please ask Super Admin to register this account, then refresh.";
+    byId("orders").innerHTML = '<p class="small">No rider account is linked yet.</p>';
+    byId("history").innerHTML = '<p class="small">History will appear after your rider account is registered and deliveries are assigned.</p>';
+    updateSummary([]);
+    return;
+  }
+  byId("accountMessage").style.display = "none";
+
+  const {data,error} = await db.from("orders")
+    .select("id,customer_name,phone,address,items,total,status,created_at,payment_method,payment_status,delivery_status,picked_up_at,delivered_at,delivery_charge")
+    .eq("rider_id",currentUser.id)
+    .order("created_at",{ascending:false});
+
+  if(error){
+    byId("orders").innerHTML = '<p class="error">Could not load orders: '+safe(error.message)+'</p>';
+    byId("history").innerHTML = '<p class="error">Could not load history.</p>';
+    return;
+  }
+  allOrders = data || [];
+  const completed = allOrders.filter(o =>
+    String(o.delivery_status || "").toLowerCase() === "delivered" || !!o.delivered_at
+  );
+  const active = allOrders.filter(o => !(
+    String(o.delivery_status || "").toLowerCase() === "delivered" || !!o.delivered_at
+  ));
+  renderOrders(active);
+  renderHistory(completed);
+  updateSummary(completed);
+}
+
+function updateSummary(completed){
+  const start = mondayStart();
+  const weekly = completed.filter(o => {
+    const t = o.delivered_at || o.created_at;
+    return t && new Date(t) >= start;
+  });
+  const charges = completed.reduce((sum,o)=>sum+Number(o.delivery_charge||0),0);
+  byId("completedCount").textContent = completed.length;
+  byId("earnings").textContent = money(charges);
+  byId("weekCount").textContent = weekly.length + " / 50";
+  byId("bonus").textContent = weekly.length >= 50 ? money(100) : money(0);
+}
+
+function itemsText(items){
+  if(Array.isArray(items)) return items.map(x=>{
+    if(typeof x === "string") return x;
+    return (x.name || x.title || "Item") + (x.quantity ? " × "+x.quantity : "");
+  }).join(", ");
+  if(items && typeof items === "object") return JSON.stringify(items);
+  return items || "—";
+}
+
+function renderOrders(orders){
+  if(!orders.length){
+    byId("orders").innerHTML = '<p class="small">No assigned orders right now. New orders assigned to you will appear here.</p>';
+    return;
+  }
+  byId("orders").innerHTML = orders.map(o=>{
+    const ds = String(o.delivery_status || "waiting").toLowerCase();
+    const canPickup = ds === "waiting" || ds === "assigned";
+    const canDeliver = ds === "picked_up" || ds === "picked up";
+    let action = "";
+    if(canPickup) action = `<button class="gold" onclick="updateDelivery('${safe(o.id)}','picked_up')">Mark Picked Up</button>`;
+    else if(canDeliver) action = `<button onclick="updateDelivery('${safe(o.id)}','delivered')">Mark Delivered</button>`;
+    return `<div class="card order">
+      <h4>Order #${safe(String(o.id).slice(0,8))} <span class="pill">${safe(ds)}</span></h4>
+      <p><b>Customer:</b> ${safe(o.customer_name)}</p>
+      <p><b>Phone:</b> ${safe(o.phone)}</p>
+      <p><b>Address:</b> ${safe(o.address)}</p>
+      <p><b>Items:</b> ${safe(itemsText(o.items))}</p>
+      <p><b>Food total:</b> ${money(o.food_amount ?? o.total)}</p>
+      <p><b>Delivery charge:</b> ${money(o.delivery_charge)}</p>
+      <p><b>Payment:</b> ${safe(o.payment_method)} · ${safe(o.payment_status)}</p>
+      <p class="small">Order time: ${safe(dateText(o.created_at))}</p>
+      ${action}
+    </div>`;
+  }).join("");
+}
+
+function renderHistory(orders){
+  if(!orders.length){
+    byId("history").innerHTML = '<p class="small">No completed deliveries yet. Completed orders will appear here.</p>';
+    return;
+  }
+  byId("history").innerHTML = orders.map(o=>`
+    <div class="card order">
+      <h4>Order #${safe(String(o.id).slice(0,8))} <span class="pill">Delivered</span></h4>
+      <p><b>Customer:</b> ${safe(o.customer_name)}</p>
+      <p><b>Address:</b> ${safe(o.address)}</p>
+      <p><b>Delivery earning:</b> ${money(o.delivery_charge)}</p>
+      <p class="small">Delivered: ${safe(dateText(o.delivered_at))}</p>
+    </div>`).join("");
+}
+
+async function updateDelivery(orderId,nextStatus){
+  if(!currentUser) return;
+  const update = {delivery_status:nextStatus};
+  if(nextStatus === "picked_up") update.picked_up_at = new Date().toISOString();
+  if(nextStatus === "delivered") update.delivered_at = new Date().toISOString();
+
+  const {error} = await db.from("orders").update(update)
+    .eq("id",orderId).eq("rider_id",currentUser.id);
+  if(error){
+    alert("Could not update order: " + error.message);
+    return;
+  }
+  alert(nextStatus === "delivered" ? "Delivery marked as completed." : "Order marked as picked up.");
+  await loadDashboard();
+}
+
+function showTab(tab){
+  const active = tab === "active";
+  byId("activePanel").style.display = active ? "block" : "none";
+  byId("historyPanel").style.display = active ? "none" : "block";
+  byId("activeTab").className = active ? "active" : "secondary";
+  byId("historyTab").className = active ? "secondary" : "active";
+}
+
+(async function restoreSession(){
+  const {data} = await db.auth.getSession();
+  if(data.session){
+    currentUser = data.session.user;
+    await openDashboard();
+  }
+})();
 </script>
 </body>
 </html>

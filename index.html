@@ -4,191 +4,348 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TAATO FOOD Nepal</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#fff8f1;font-family:Arial;color:#222}
-header{background:#e63920;color:white;padding:22px;border-radius:0 0 20px 20px}
-header h1{margin:0;font-size:30px}
-header p{margin-bottom:0}
-.search{width:100%;padding:14px;margin-top:15px;border:0;border-radius:10px}
-h2{padding:0 15px}
-.foods{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
-.food{background:white;border-radius:13px;overflow:hidden;box-shadow:0 2px 8px #ddd}
-.food img{width:100%;height:125px;object-fit:cover}
-.food h3{margin:9px;font-size:16px}
-.food p{margin:9px;color:#e63920;font-weight:bold}
-button{border:0;background:#e63920;color:white;padding:11px;border-radius:8px;cursor:pointer}
-button:disabled{opacity:.6}
-.food button{width:calc(100% - 18px);margin:9px}
-.panel{background:white;margin:15px;padding:15px;border-radius:14px}
-.panel input{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:8px}
-.cart-item{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0}
-.cart-item button{padding:6px}
-.total{font-size:20px;font-weight:bold;color:#e63920}
-footer{text-align:center;padding:35px}
+body{margin:0;font-family:Arial,sans-serif;background:#fff7ed;color:#222}
+header{background:#e9341d;color:#fff;text-align:center;padding:28px 16px;border-radius:0 0 24px 24px}
+header h1{font-size:30px;margin:5px}
+header p{margin:12px 0 0;font-size:17px}
+.container{padding:18px;max-width:900px;margin:auto}
+input{width:100%;padding:15px;border:1px solid #ddd;border-radius:12px;font-size:16px;margin:8px 0;background:#fff}
+h2{margin-top:25px}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.food{background:#fff;border-radius:14px;padding:14px;text-align:center;box-shadow:0 2px 8px #ddd}
+.emoji{font-size:48px}.food h3{font-size:17px}.price{color:#d71920;font-weight:bold;margin:10px}
+button{background:#e9341d;color:#fff;border:0;border-radius:9px;padding:12px;font-size:15px;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.food button{width:100%}
+.cart,.order,.auth{background:#fff;padding:18px;border-radius:17px;margin-top:22px;box-shadow:0 2px 8px #eee}
+.cart-item{padding:12px 0;border-bottom:1px solid #eee}
+.qty button{padding:6px 12px;margin:5px}
+.total{font-size:21px;font-weight:bold;color:#d71920}
+.order button{width:100%;padding:15px}
+.auth button{width:100%;margin-top:8px}
+.small{font-size:13px;color:#666;line-height:1.5}
+.status{padding:11px;border-radius:10px;background:#fff3d8;color:#684b00;margin:10px 0}
+.status.ok{background:#e7f6ec;color:#176b4a}
+.status.err{background:#fde9e7;color:#a32929}
+.hidden{display:none}
+footer{background:#e9341d;color:#fff;text-align:center;padding:20px;margin-top:25px}
+@media(max-width:350px){.menu{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-
 <header>
-<h1>🍔 TAATO FOOD</h1>
+<h1>🍔 TAATO FOOD Nepal</h1>
 <p>Fresh Food, Fast Delivery 🇳🇵</p>
-<input class="search" id="search" placeholder="Search your favourite food..." oninput="filterFood()">
 </header>
 
-<h2>🍕 Popular Foods</h2>
-<div class="foods" id="foods"></div>
+<div class="container">
+<input id="search" placeholder="🔍 Search your favourite food..." oninput="showFoods()">
+<h2>🍽️ Popular Food</h2>
+<div class="menu" id="menu"></div>
 
-<div class="panel">
-<h2>🛒 Your Cart</h2>
+<div class="cart">
+<h2>🛒 My Cart</h2>
 <div id="cart">Your cart is empty.</div>
 <p class="total" id="total">Total: Rs. 0</p>
 </div>
 
-<div class="panel">
-<h2>📦 Checkout</h2>
-<input id="customer" placeholder="Your Full Name" maxlength="100">
-<input id="phone" placeholder="Mobile Number" maxlength="20">
-<input id="address" placeholder="Delivery Address" maxlength="500">
-<button id="orderButton" onclick="placeOrder()">Place Order</button>
-<p id="message"></p>
+<section class="auth">
+<h2>📱 Customer Login (OTP)</h2>
+<div id="authStatus" class="status">Please login with your Nepal mobile number before placing an order.</div>
+<div id="loginFields">
+<label for="loginPhone">Nepal mobile number</label>
+<input id="loginPhone" type="tel" inputmode="numeric" placeholder="98XXXXXXXX or 97XXXXXXXX" autocomplete="tel">
+<button id="sendOtpBtn" onclick="sendOtp()">Send OTP</button>
+<div id="otpArea" class="hidden">
+<label for="otpCode">Enter 6-digit OTP</label>
+<input id="otpCode" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" autocomplete="one-time-code">
+<button id="verifyOtpBtn" onclick="verifyOtp()">Verify OTP & Login</button>
 </div>
+</div>
+<button id="logoutBtn" class="hidden" onclick="logout()">Log out</button>
+<p class="small">OTP SMS delivery must be enabled and configured in the TAATO FOOD Supabase project. Use your own mobile number. Never share your OTP with anyone.</p>
+</section>
 
-<footer>© 2026 TAATO FOOD Nepal</footer>
+<div class="order">
+<h2>📦 Customer Details</h2>
+<input id="customer" placeholder="Your Full Name" autocomplete="name">
+<input id="phone" placeholder="Nepal Mobile Number" type="tel" inputmode="numeric" autocomplete="tel">
+<input id="address" placeholder="Delivery Address (Required)" autocomplete="street-address">
+<input id="landmark" placeholder="Nearby Landmark (Optional)">
+<button id="placeOrderBtn" onclick="checkout()">Place Order</button>
+<div id="orderMessage" aria-live="polite"></div>
+<p class="small">GPS location is optional. A delivery address is required. Online payment and restaurant menus will be connected in a later step; this page currently submits orders to the Supabase orders table.</p>
+</div>
+</div>
+<footer>TAATO FOOD Nepal © 2026</footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL="https://tfifupglhnnjbnqhzvrb.supabase.co";
-const SUPABASE_KEY="sb_publishable_epQ-cTMHi2jilX8XQ3vdmA_v_YxKdg-";
+"use strict";
 
-const db=window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
+const SUPABASE_URL = "https://tfifupglhnnjbnqhzvrb.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_epQ-cTMHi2jilX8XQ3vdmA_v_YxKdg-";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-const products=[
-{name:"Chicken Burger",price:250,img:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500"},
-{name:"Pizza",price:450,img:"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500"},
-{name:"Momo",price:150,img:"https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=500"},
-{name:"Pasta",price:300,img:"https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=500"}
+const foods = [
+  {name:"Chicken Momo",price:180,emoji:"🥟"},
+  {name:"Buff Momo",price:160,emoji:"🥟"},
+  {name:"Veg Momo",price:130,emoji:"🥟"},
+  {name:"Fried Momo",price:200,emoji:"🥟"},
+  {name:"Chicken Burger",price:250,emoji:"🍔"},
+  {name:"Veg Burger",price:180,emoji:"🍔"},
+  {name:"Pizza",price:450,emoji:"🍕"},
+  {name:"Chicken Biryani",price:280,emoji:"🍛"},
+  {name:"Fried Chicken",price:320,emoji:"🍗"},
+  {name:"Chowmein",price:160,emoji:"🍜"},
+  {name:"Thakali Khana",price:350,emoji:"🍱"},
+  {name:"Samosa",price:40,emoji:"🥟"}
 ];
 
-let cart={};
+let cart = [];
+let currentSession = null;
+let otpRequestedPhone = null;
 
-function showFoods(items=products){
- document.getElementById("foods").innerHTML=items.map(p=>`
- <div class="food">
- <img src="${p.img}" alt="${p.name}">
- <h3>${p.name}</h3>
- <p>Rs. ${p.price}</p>
- <button onclick="add('${p.name}')">Add to Cart</button>
- </div>`).join("");
+function normalizeNepalPhone(value) {
+  let digits = String(value || "").replace(/\D/g, "");
+  if (digits.startsWith("977") && digits.length === 13) digits = digits.slice(3);
+  if (!/^9[78]\d{8}$/.test(digits)) return null;
+  return {local:digits, international:"+977" + digits};
 }
 
-function filterFood(){
- let q=document.getElementById("search").value.toLowerCase();
- showFoods(products.filter(p=>p.name.toLowerCase().includes(q)));
+function setAuthStatus(message, kind) {
+  const el = document.getElementById("authStatus");
+  el.textContent = message;
+  el.className = "status" + (kind ? " " + kind : "");
 }
 
-function add(name){
- cart[name]=(cart[name]||0)+1;
- showCart();
+function setOrderMessage(message, kind) {
+  const el = document.getElementById("orderMessage");
+  el.textContent = message;
+  el.className = kind ? "status " + kind : "status";
 }
 
-function change(name,n){
- cart[name]+=n;
- if(cart[name]<=0)delete cart[name];
- showCart();
+function renderAuth() {
+  const loggedIn = !!currentSession?.user;
+  document.getElementById("loginFields").classList.toggle("hidden", loggedIn);
+  document.getElementById("logoutBtn").classList.toggle("hidden", !loggedIn);
+  if (loggedIn) {
+    const authPhone = currentSession.user.phone || "";
+    setAuthStatus("Logged in successfully. You can place your order.", "ok");
+    const loginInput = document.getElementById("loginPhone");
+    const checkoutPhone = document.getElementById("phone");
+    if (authPhone.startsWith("+977")) {
+      loginInput.value = authPhone.slice(4);
+      checkoutPhone.value = authPhone.slice(4);
+    }
+  } else {
+    setAuthStatus("Please login with your Nepal mobile number before placing an order.");
+  }
 }
 
-function showCart(){
- let names=Object.keys(cart);
- let total=0;
-
- document.getElementById("cart").innerHTML=names.length?
- names.map(name=>{
-  let p=products.find(x=>x.name===name);
-  total+=p.price*cart[name];
-
-  return `<div class="cart-item">
-  <span>${name} × ${cart[name]}</span>
-  <span>
-  <button onclick="change('${name}',-1)">−</button>
-  <button onclick="change('${name}',1)">+</button>
-  </span>
-  </div>`;
- }).join(""):"Your cart is empty.";
-
- document.getElementById("total").innerText="Total: Rs. "+total;
+async function sendOtp() {
+  const phoneInfo = normalizeNepalPhone(document.getElementById("loginPhone").value);
+  if (!phoneInfo) {
+    setAuthStatus("Please enter a valid 10-digit Nepal mobile number starting with 97 or 98.", "err");
+    return;
+  }
+  const btn = document.getElementById("sendOtpBtn");
+  btn.disabled = true;
+  btn.textContent = "Sending OTP...";
+  try {
+    const {error} = await supabaseClient.auth.signInWithOtp({
+      phone: phoneInfo.international,
+      options: {shouldCreateUser: true}
+    });
+    if (error) throw error;
+    otpRequestedPhone = phoneInfo.international;
+    document.getElementById("otpArea").classList.remove("hidden");
+    setAuthStatus("OTP request sent. Check your SMS and enter the code below.", "ok");
+  } catch (error) {
+    setAuthStatus("Could not send OTP: " + (error.message || "Please try again."), "err");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Resend OTP";
+  }
 }
 
-async function placeOrder(){
- const button=document.getElementById("orderButton");
- const message=document.getElementById("message");
-
- const name=document.getElementById("customer").value.trim();
- const phone=document.getElementById("phone").value.trim();
- const address=document.getElementById("address").value.trim();
-
- const names=Object.keys(cart);
-
- if(!names.length){
-  alert("Please add food to cart.");
-  return;
- }
-
- if(name.length<2 || phone.length<7 || address.length<5){
-  alert("Please enter valid name, phone and address.");
-  return;
- }
-
- const items=names.map(name=>{
-  const product=products.find(p=>p.name===name);
-  return {
-   name:product.name,
-   price:product.price,
-   quantity:cart[name]
-  };
- });
-
- const total=items.reduce(
-  (sum,item)=>sum+item.price*item.quantity,0
- );
-
- button.disabled=true;
- button.innerText="Placing Order...";
- message.innerText="Please wait...";
-
- const {data,error}=await db
- .from("orders")
- .insert([{
-  customer_name:name,
-  phone:phone,
-  address:address,
-  items:items,
-  total:total
- }])
- .select("id")
- .single();
-
- button.disabled=false;
- button.innerText="Place Order";
-
- if(error){
-  message.innerText="Order failed: "+error.message;
-  return;
- }
-
- message.innerText=
- "Thank you "+name+"! Your order has been submitted successfully. Order ID: "+data.id.slice(0,8);
-
- cart={};
- showCart();
-
- document.getElementById("customer").value="";
- document.getElementById("phone").value="";
- document.getElementById("address").value="";
+async function verifyOtp() {
+  if (!otpRequestedPhone) {
+    setAuthStatus("First tap Send OTP.", "err");
+    return;
+  }
+  const token = document.getElementById("otpCode").value.trim();
+  if (!/^\d{6}$/.test(token)) {
+    setAuthStatus("Enter the 6-digit OTP received by SMS.", "err");
+    return;
+  }
+  const btn = document.getElementById("verifyOtpBtn");
+  btn.disabled = true;
+  btn.textContent = "Verifying...";
+  try {
+    const {data, error} = await supabaseClient.auth.verifyOtp({
+      phone: otpRequestedPhone,
+      token,
+      type: "sms"
+    });
+    if (error) throw error;
+    currentSession = data.session;
+    document.getElementById("otpCode").value = "";
+    renderAuth();
+    setOrderMessage("Login successful. You can now place an order.", "ok");
+  } catch (error) {
+    setAuthStatus("OTP verification failed: " + (error.message || "Check the code and try again."), "err");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Verify OTP & Login";
+  }
 }
+
+async function logout() {
+  const {error} = await supabaseClient.auth.signOut();
+  if (error) {
+    setAuthStatus("Logout failed: " + error.message, "err");
+    return;
+  }
+  currentSession = null;
+  otpRequestedPhone = null;
+  renderAuth();
+  setOrderMessage("You have logged out.");
+}
+
+function showFoods() {
+  const q = document.getElementById("search").value.toLowerCase().trim();
+  const results = foods.filter(f => f.name.toLowerCase().includes(q));
+  document.getElementById("menu").innerHTML = results.length ? results.map(f => `
+    <div class="food">
+      <div class="emoji">${f.emoji}</div>
+      <h3>${f.name}</h3>
+      <div class="price">Rs. ${f.price}</div>
+      <button onclick="addCart('${f.name}')">Add to Cart</button>
+    </div>`).join("") : "<p>No food found!</p>";
+}
+
+function addCart(name) {
+  const item = cart.find(f => f.name === name);
+  if (item) item.qty++;
+  else {
+    const food = foods.find(f => f.name === name);
+    if (food) cart.push({...food, qty:1});
+  }
+  showCart();
+}
+
+function changeQty(name, amount) {
+  const item = cart.find(f => f.name === name);
+  if (item) {
+    item.qty += amount;
+    if (item.qty <= 0) cart = cart.filter(f => f.name !== name);
+  }
+  showCart();
+}
+
+function showCart() {
+  document.getElementById("cart").innerHTML = cart.length ? cart.map(f => `
+    <div class="cart-item">
+      ${f.emoji} <b>${f.name}</b><br>
+      Rs. ${f.price} × ${f.qty}
+      <div class="qty">
+        <button onclick="changeQty('${f.name}',-1)">−</button>
+        ${f.qty}
+        <button onclick="changeQty('${f.name}',1)">+</button>
+      </div>
+    </div>`).join("") : "Your cart is empty.";
+  const total = cart.reduce((sum, f) => sum + f.price * f.qty, 0);
+  document.getElementById("total").textContent = "Total: Rs. " + total;
+}
+
+async function checkout() {
+  if (!currentSession?.user) {
+    setOrderMessage("Please login with OTP first, then place your order.", "err");
+    document.querySelector(".auth").scrollIntoView({behavior:"smooth"});
+    return;
+  }
+  if (cart.length === 0) {
+    setOrderMessage("Please add food to your cart first.", "err");
+    return;
+  }
+
+  const name = document.getElementById("customer").value.trim();
+  const phoneInfo = normalizeNepalPhone(document.getElementById("phone").value);
+  const address = document.getElementById("address").value.trim();
+  const landmark = document.getElementById("landmark").value.trim();
+
+  if (!name || !phoneInfo || !address) {
+    setOrderMessage("Please enter your full name, valid Nepal mobile number and delivery address.", "err");
+    return;
+  }
+  const authPhone = currentSession.user.phone || "";
+  if (authPhone && authPhone !== phoneInfo.international) {
+    setOrderMessage("Checkout mobile number must match the mobile number used for OTP login.", "err");
+    return;
+  }
+
+  const btn = document.getElementById("placeOrderBtn");
+  btn.disabled = true;
+  btn.textContent = "Placing order...";
+  try {
+    const {data:sessionData, error:sessionError} = await supabaseClient.auth.getSession();
+    if (sessionError) throw sessionError;
+    const user = sessionData.session?.user;
+    if (!user) throw new Error("Your login session expired. Please login again.");
+
+    const orderItems = cart.map(item => ({
+      name:item.name,
+      price:item.price,
+      quantity:item.qty,
+      emoji:item.emoji
+    }));
+    const total = cart.reduce((sum,item) => sum + item.price * item.qty, 0);
+    const fullAddress = landmark ? address + " (Nearby: " + landmark + ")" : address;
+
+    const orderRow = {
+      customer_id:user.id,
+      customer_name:name,
+      phone:phoneInfo.local,
+      address:fullAddress,
+      items:orderItems,
+      total:total
+    };
+
+    const {data,error} = await supabaseClient
+      .from("orders")
+      .insert([orderRow])
+      .select("id")
+      .single();
+
+    if (error) throw error;
+
+    setOrderMessage("Order placed successfully! Your order ID is " + data.id + ".", "ok");
+    cart = [];
+    showCart();
+    document.getElementById("customer").value = "";
+    document.getElementById("address").value = "";
+    document.getElementById("landmark").value = "";
+  } catch (error) {
+    console.error("TAATO FOOD order error:", error);
+    setOrderMessage("Order failed: " + (error.message || "Unknown error") + ". Please share this message with support.", "err");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Place Order";
+  }
+}
+
+supabaseClient.auth.getSession().then(({data,error}) => {
+  if (error) setAuthStatus("Could not check login session: " + error.message, "err");
+  currentSession = data?.session || null;
+  renderAuth();
+});
+supabaseClient.auth.onAuthStateChange((_event, session) => {
+  currentSession = session;
+  renderAuth();
+});
 
 showFoods();
 showCart();

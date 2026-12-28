@@ -94,7 +94,7 @@
       .eq('rider_id', currentUser.id).order('created_at', {ascending:false});
     if (error) { msg('dashboardMessage', 'Orders load भएन: ' + error.message, 'error'); return; }
     const rows = orders || [];
-    const delivered = rows.filter(o => o.delivery_status === 'delivered' || o.status === 'delivered');
+    const delivered = rows.filter(o => o.status === 'delivered');
     const active = rows.filter(o => !delivered.includes(o));
     const now = new Date();
     const monday = new Date(now); monday.setHours(0,0,0,0); monday.setDate(monday.getDate() - ((monday.getDay()+6)%7));

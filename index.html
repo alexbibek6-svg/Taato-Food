@@ -17,6 +17,9 @@
 .auth-card button{width:100%;padding:14px;border-radius:25px;margin-top:10px;border:1px solid var(--gold);background:linear-gradient(100deg,#b99a55,#ead59a);color:#172019;font:bold 13px Arial,sans-serif}
 .auth-card button.secondary{background:transparent;color:var(--gold2)}.auth-status{min-height:38px;font:12px/1.5 Arial,sans-serif;color:var(--gold2);margin-top:12px;white-space:pre-wrap}
 .auth-small{font:10px Arial,sans-serif;color:var(--muted);margin-top:15px}
+
+.account-welcome{display:flex;align-items:center;gap:16px}.account-avatar{width:62px;height:62px;flex:0 0 62px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold2);font-size:32px}.account-welcome-text h2{font-size:21px;font-weight:normal;color:var(--gold2);margin:6px 0}.account-welcome-text p{margin:0;overflow-wrap:anywhere}.account-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 20px}.account-stat{min-width:0;text-align:center;padding:15px 6px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#1b2a21,#121e18)}.account-stat .stat-icon{display:block;color:var(--gold);font-size:18px}.account-stat strong{display:block;color:var(--gold2);font:21px Georgia,serif;margin:7px 0 4px}.account-stat span:last-child{font:10px Arial,sans-serif;color:var(--muted)}.premium-card{position:relative;overflow:hidden}.premium-card p{max-width:82%;margin:0 0 12px}.premium-gem{position:absolute;right:20px;top:28px;color:var(--gold2);font-size:45px;opacity:.8}.status-pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:6px 10px;color:var(--gold2);font:10px Arial,sans-serif;letter-spacing:1px}.premium-card .primary{position:relative;z-index:1}.account-menu-list{margin:16px 20px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#14211b}.account-link{display:flex;align-items:center;gap:13px;width:100%;padding:16px 14px;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--cream)}.account-link:last-child{border-bottom:0}.link-symbol{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;color:var(--gold2);font-size:20px;flex:0 0 38px}.account-link span:nth-child(2){display:grid;gap:4px;flex:1}.account-link strong{font:13px Arial,sans-serif;color:var(--cream)}.account-link small{font:11px Arial,sans-serif;color:var(--muted)}.account-link>b{font-size:23px;color:var(--gold)}.account-footnote{margin:16px 22px 26px;color:var(--muted);font:10px/1.6 Arial,sans-serif}.account-notice{margin:0 20px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--gold2);font:12px/1.5 Arial,sans-serif;background:#17251d}
+
 </style>
 </head>
 <body>
@@ -53,7 +56,22 @@
  <section class="checkout-panel"><h2 class="panel-title" id="checkoutTitle">Delivery Details</h2><p class="muted" id="checkoutSub">Where should we bring your order?</p><input class="field" id="customer" placeholder="Full name"><input class="field" id="phone" type="tel" placeholder="Nepal mobile number (98XXXXXXXX)"><input class="field" id="address" placeholder="Delivery address"><input class="field" id="landmark" placeholder="Nearby landmark (optional)"><button class="primary" onclick="checkout()" id="placeBtn">CONTINUE TO ORDER</button><div class="notice" id="orderNotice">Order submission will be connected to the live database in the next step.</div></section>
 </section>
 <section class="app-page" id="page-account">
- <h1 class="page-heading">My Account</h1><div class="account-card"><div class="brand-mark">M</div><h2 class="panel-title">Welcome to MAIMA EATS</h2><p id="accountIdentity">Your signed-in account details will appear here.</p><p>Manage your profile, delivery details and sign-in session here.</p><button class="primary" onclick="maimaSignOut()">SIGN OUT</button><div class="notice" id="accountStatus"></div></div>
+ <h1 class="page-heading">My Account</h1>
+ <div class="account-card account-welcome"><div class="account-avatar">M</div><div class="account-welcome-text"><div class="eyebrow">WELCOME TO MAIMA EATS</div><h2 id="accountName">Your Food Partner</h2><p id="accountIdentity">Sign in to view your account details.</p></div></div>
+ <div class="account-stats">
+  <div class="account-stat"><span class="stat-icon">✦</span><strong id="orderScore">—</strong><span>Order Score</span></div>
+  <div class="account-stat"><span class="stat-icon">▣</span><strong id="totalOrders">—</strong><span>Total Orders</span></div>
+  <div class="account-stat"><span class="stat-icon">◈</span><strong id="walletBalance">—</strong><span>Wallet Balance</span></div>
+ </div>
+ <div class="account-card premium-card"><div><div class="eyebrow">EXCLUSIVE MEMBERSHIP</div><h2 class="panel-title">MAIMA Premium</h2><p>Enjoy member rewards, special offers and a more delightful food experience.</p><span class="status-pill">NOT SUBSCRIBED</span></div><div class="premium-gem">✧</div><button class="primary" onclick="accountInfo('Premium subscription will be activated after membership plans and payment are connected.')">EXPLORE PREMIUM</button></div>
+ <div class="account-menu-list">
+  <button class="account-link" onclick="accountInfo('Your favourite restaurants will appear here after you save a restaurant.')"><span class="link-symbol">♡</span><span><strong>Favourite Restaurants</strong><small>Your saved places to eat</small></span><b>›</b></button>
+  <button class="account-link" onclick="accountInfo('Your wallet balance and transactions will appear here after the wallet backend is connected.')"><span class="link-symbol">◈</span><span><strong>My Wallet</strong><small>Balance, top-ups and transactions</small></span><b>›</b></button>
+  <button class="account-link" onclick="accountInfo('Your order history will appear here after live order submission is connected.')"><span class="link-symbol">▤</span><span><strong>Order History</strong><small>Past orders and order details</small></span><b>›</b></button>
+  <button class="account-link" onclick="accountInfo('Your order score and reward points will be calculated from verified completed orders.')"><span class="link-symbol">✦</span><span><strong>My Order Score & Rewards</strong><small>Points from completed orders</small></span><b>›</b></button>
+ </div>
+ <div class="account-card"><h2 class="panel-title">Account & Security</h2><p>Manage your sign-in session and account access.</p><button class="primary" onclick="maimaSignOut()">SIGN OUT</button><div class="notice" id="accountStatus"></div></div>
+ <p class="account-footnote">Account figures and membership status will show verified live information once connected to the MAIMA EATS database. No sample balance or order count is being presented as real.</p>
 </section>
 </div>
 <nav class="bottom-nav"><div class="nav-inner"><button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b><span>HOME</span></button><button data-page="menu" onclick="showPage('menu')"><b>♧</b><span>MENU</span></button><button data-page="cart" onclick="showPage('cart')"><b>♢</b><span>CART</span></button><button data-page="account" onclick="showPage('account')"><b>⌖</b><span>ACCOUNT</span></button></div></nav>
@@ -67,7 +85,8 @@ let maimaSupabase=null, maimaPhoneE164='';
 function authMessage(msg){document.getElementById('authStatus').textContent=msg;}
 function setAuthBusy(busy){document.getElementById('sendOtpBtn').disabled=busy;document.getElementById('verifyOtpBtn').disabled=busy;document.getElementById('googleBtn').disabled=busy;}
 function showAuthGate(show){document.getElementById('authGate').style.display=show?'flex':'none';}
-function updateAccountIdentity(session){const el=document.getElementById('accountIdentity');if(el&&session)el.textContent=session.user.phone||session.user.email||'Signed in MAIMA EATS customer';}
+function updateAccountIdentity(session){const el=document.getElementById('accountIdentity');if(el&&session)el.textContent=session.user.phone||session.user.email||'Signed in MAIMA EATS customer';const nm=document.getElementById('accountName');if(nm&&session)nm.textContent=session.user.user_metadata?.full_name||'Welcome back';}
+function accountInfo(message){let el=document.getElementById('accountInfoNotice');if(!el){el=document.createElement('div');el.id='accountInfoNotice';el.className='account-notice';document.querySelector('#page-account .account-menu-list').insertAdjacentElement('afterend',el);}el.textContent=message;}
 async function sendMaimaOtp(){
  const raw=document.getElementById('authPhone').value.replace(/\D/g,'');
  if(!/^9[78]\d{8}$/.test(raw)){authMessage('कृपया 98XXXXXXXX वा 97XXXXXXXX ढाँचाको १० अङ्कको नेपाल नम्बर राख्नुहोस्।');return;}
@@ -82,49 +101,4 @@ async function verifyMaimaOtp(){
  const token=document.getElementById('authOtp').value.trim();if(!/^\d{6}$/.test(token)){authMessage('६ अङ्कको OTP राख्नुहोस्।');return;}
  setAuthBusy(true);authMessage('OTP जाँच हुँदैछ…');
  try{const {data,error}=await maimaSupabase.auth.verifyOtp({phone:maimaPhoneE164,token,type:'sms'});if(error)throw error;
- if(data.session){showAuthGate(false);authMessage('');}else{authMessage('Login session प्राप्त भएन। फेरि प्रयास गर्नुहोस्।');}
- }catch(e){authMessage('OTP verify भएन: '+(e.message||'Unknown error'));}finally{setAuthBusy(false);}
-}
-async function maimaGoogleLogin(){
- if(!maimaSupabase){authMessage('Supabase library load भएन।');return;}setAuthBusy(true);authMessage('Google sign-in खोल्दैछ…');
- try{const {error}=await maimaSupabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});if(error)throw error;}
- catch(e){authMessage('Google login सुरु भएन: '+(e.message||'Unknown error')+'\nSupabase Authentication मा Google provider enable र redirect URL configure गर्नुहोस्.');setAuthBusy(false);}
-}
-(async function initMaimaAuth(){
- try{if(!window.supabase?.createClient){authMessage('Login सेवा load भएन। Internet जाँचेर Refresh गर्नुहोस्।');return;}
- maimaSupabase=window.supabase.createClient(MAIMA_SUPABASE_URL,MAIMA_SUPABASE_KEY);
- const {data:{session}}=await maimaSupabase.auth.getSession();showAuthGate(!session);updateAccountIdentity(session);
- maimaSupabase.auth.onAuthStateChange((_event,newSession)=>{showAuthGate(!newSession);updateAccountIdentity(newSession);});
- }catch(e){showAuthGate(true);authMessage('Login सुरु गर्न समस्या भयो: '+(e.message||'Unknown error'));}
-})();
-</script>
-
-<script>
-const foods=[
-{name:'Chicken Momo',price:180,cat:'Momo',desc:'Juicy steamed dumplings with house chutney.',emoji:'🥟',img:'https://images.unsplash.com/photo-1563245372-f21724e3856d?w=700&q=85'},
-{name:'Buff Momo',price:160,cat:'Momo',desc:'A Nepal favourite, rich and flavourful.',emoji:'🥟',img:'https://images.unsplash.com/photo-1541696432-82c6da8ce7bf?w=700&q=85'},
-{name:'Veg Momo',price:130,cat:'Momo',desc:'Fresh garden vegetables, delicately spiced.',emoji:'🥟',img:'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=700&q=85'},
-{name:'Fried Momo',price:200,cat:'Momo',desc:'Golden crisp outside, tender inside.',emoji:'🥟',img:'https://images.unsplash.com/photo-1562802378-063ec186a863?w=700&q=85'},
-{name:'Chicken Burger',price:250,cat:'Fast Food',desc:'Grilled chicken, fresh greens and signature sauce.',emoji:'🍔',img:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=700&q=85'},
-{name:'Veg Burger',price:180,cat:'Fast Food',desc:'A satisfying garden-fresh classic.',emoji:'🍔',img:'https://images.unsplash.com/photo-1520072959219-c595dc870360?w=700&q=85'},
-{name:'Pizza',price:450,cat:'Fast Food',desc:'Oven-baked, cheesy and made to share.',emoji:'🍕',img:'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=700&q=85'},
-{name:'Chicken Biryani',price:280,cat:'Meals',desc:'Fragrant rice layered with aromatic spices.',emoji:'🍛',img:'https://images.unsplash.com/photo-1563379091339-03246963d96c?w=700&q=85'},
-{name:'Fried Chicken',price:320,cat:'Fast Food',desc:'Crispy golden coating with tender chicken.',emoji:'🍗',img:'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=700&q=85'},
-{name:'Chowmein',price:160,cat:'Meals',desc:'Wok-tossed noodles with fresh vegetables.',emoji:'🍜',img:'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=700&q=85'},
-{name:'Thakali Khana',price:350,cat:'Meals',desc:'A hearty Nepali platter, full of comfort.',emoji:'🍱',img:'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=700&q=85'},
-{name:'Samosa',price:40,cat:'Snacks',desc:'Flaky pastry with a warmly spiced filling.',emoji:'🥟',img:'https://images.unsplash.com/photo-1601050690117-94f5f6fa8bd7?w=700&q=85'}
-];
-let cart=[],category='All',nepali=false;
-function showPage(page){document.querySelectorAll('.app-page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');document.querySelectorAll('.nav-inner button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));window.scrollTo({top:0,behavior:'smooth'});if(page==='home')renderHomePicks();}
-function renderHomePicks(){const el=document.getElementById('homePicks');if(!el)return;el.innerHTML=foods.slice(0,4).map(f=>`<article class="food"><div class="food-photo"><img src="${f.img}" alt="${f.name}" loading="lazy"></div><div class="food-info"><h3>${f.name}</h3><div class="food-bottom"><span class="price">Rs. ${f.price}</span><button class="add" onclick="addCart('${f.name}')">+ Add</button></div></div></article>`).join('');}
-async function maimaSignOut(){if(!maimaSupabase)return;const {error}=await maimaSupabase.auth.signOut();if(error){document.getElementById('accountStatus').textContent=error.message;return;}showAuthGate(true);}
-function setCategory(cat,btn){category=cat;document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderFoods()}
-function renderFoods(){const q=document.getElementById('search').value.toLowerCase().trim();const list=foods.filter(f=>(category==='All'||f.cat===category)&&f.name.toLowerCase().includes(q));document.getElementById('menuCount').textContent=list.length+' SIGNATURE PICKS';document.getElementById('menu').innerHTML=list.length?list.map(f=>`<article class="food"><div class="food-photo"><img src="${f.img}" alt="${f.name}" loading="lazy" onerror="this.style.display='none';this.parentElement.textContent='${f.emoji}'"></div><div class="food-info"><h3>${f.name}</h3><p>${f.desc}</p><div class="food-bottom"><span class="price">Rs. ${f.price}</span><button class="add" onclick="addCart('${f.name}')">+ Add</button></div></div></article>`).join(''):'<p class="empty">No matching dishes found. Try another search.</p>'}
-function addCart(name){const f=foods.find(x=>x.name===name);const item=cart.find(x=>x.name===name);if(item)item.qty++;else cart.push({...f,qty:1});renderCart()}
-function changeQty(name,n){const item=cart.find(x=>x.name===name);if(!item)return;item.qty+=n;if(item.qty<=0)cart=cart.filter(x=>x.name!==name);renderCart()}
-function renderCart(){const el=document.getElementById('cartItems');el.innerHTML=cart.length?cart.map(f=>`<div class="cart-row"><span>${f.emoji} ${f.name}<br><small style="color:#b7b7a8">Rs. ${f.price} each</small></span><span class="qty"><button onclick="changeQty('${f.name}',-1)">−</button>${f.qty}<button onclick="changeQty('${f.name}',1)">+</button></span></div>`).join(''):'Your cart is waiting for something delicious.';const sum=cart.reduce((s,f)=>s+f.price*f.qty,0);document.getElementById('total').textContent='Rs. '+sum}
-function checkout(){if(!cart.length){alert('Please add a dish to your cart first.');return}const name=document.getElementById('customer').value.trim(),phone=document.getElementById('phone').value.trim(),address=document.getElementById('address').value.trim();if(!name||!phone||!address){alert('Please enter your name, phone number and delivery address.');return}if(!/^9[78]\d{8}$/.test(phone)){alert('Please enter a valid 10-digit Nepal mobile number.');return}alert('Your details look good. This preview is not connected to live order submission yet. We will connect it to the existing MAIMA EATS backend in the next integration step.')}
-function toggleLang(){nepali=!nepali;document.getElementById('langBtn').textContent=nepali?'English':'नेपाली';document.getElementById('heroTitle').innerHTML=nepali?'स्वादको नयाँ<br><em>अनुभव लिनुहोस्।</em>':'Discover the art<br>of <em>good food.</em>';document.getElementById('heroText').textContent=nepali?'तपाईंका मनपर्ने परिकार, ताजा र स्वादिष्ट रूपमा तपाईंको ढोकासम्म।':'Beautifully prepared favourites, delivered fresh to your doorstep. A little luxury in every bite.';document.getElementById('menuTitle').textContent=nepali?'हाम्रो मेनु':'Our Menu';document.getElementById('cartTitle').textContent=nepali?'तपाईंको छनोट':'Your Selection';document.getElementById('checkoutTitle').textContent=nepali?'डेलिभरी विवरण':'Delivery Details';document.getElementById('checkoutSub').textContent=nepali?'अर्डर कहाँ पुर्‍याउने?':'Where should we bring your order?';document.getElementById('placeBtn').textContent=nepali?'अर्डर अगाडि बढाउनुहोस्':'CONTINUE TO ORDER'}
-renderFoods();renderCart();renderHomePicks();
-</script>
-</body></html>
+ if(data.session){showAuthGate(false);authMessage('');}else{authMessage

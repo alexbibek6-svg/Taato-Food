@@ -1,202 +1,74 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MAIMA EATS — Owner Dashboard</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAIMA EATS | Owner Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--g:#123b2b;--g2:#20583f;--gold:#d7ad52;--bg:#f3f6f2;--ink:#203229}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
-header{background:var(--g);color:#fff;padding:20px;border-bottom:4px solid var(--gold)}header b{font-size:23px}header small{display:block;color:#e7cc8e;margin-top:4px}
-main{max-width:850px;margin:auto;padding:16px}.card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 10px #123b2b0c}
-h2{font-size:19px;margin:5px 0 14px}h3{font-size:16px;margin:5px 0 12px}
-label{display:block;font-size:12px;font-weight:bold;margin:12px 0 5px}input,select{width:100%;padding:12px;border:1px solid #d4ded5;border-radius:9px;font-size:15px}
-button{border:0;border-radius:9px;padding:11px 14px;background:var(--g2);color:white;font-weight:bold;margin:8px 6px 0 0}button.gold{background:var(--gold);color:#263326}
-.muted{color:#718078;font-size:12px;line-height:1.5}.status{padding:10px;border-radius:9px;background:#edf4ee;font-size:13px;margin:10px 0}.bad{background:#fff0ed;color:#9a3525}.good{color:#17633a}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.order{border:1px solid #e5ebe5;border-radius:10px;padding:12px;margin:9px 0}.order strong{display:block;margin-bottom:5px}.hidden{display:none}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-@media(max-width:520px){.row{grid-template-columns:1fr}}
+:root{--green:#103b2d;--green2:#1c5942;--gold:#d8b45b;--bg:#f2f5f1;--ink:#1c2b24;--muted:#718078;--line:#e3e9e3;--white:#fff;--red:#a83c31;--shadow:0 8px 28px rgba(16,59,45,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}button,input,select{font:inherit}button{border:0;border-radius:11px;padding:11px 15px;font-weight:750;cursor:pointer;background:var(--green2);color:white}button:disabled{opacity:.5;cursor:not-allowed}.gold{background:var(--gold);color:#263326}.outline{background:#fff;color:var(--green);border:1px solid var(--line)}.danger{background:#a83c31}.wrap{max-width:1120px;margin:auto;padding:18px}.topbar{background:linear-gradient(115deg,#0d3025,#1c5942);color:white;border-bottom:4px solid var(--gold);padding:18px 20px}.topinner{max-width:1120px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{font-size:23px;font-weight:900;letter-spacing:.4px}.tag{font-size:11px;color:#e7d39b;margin-top:3px;letter-spacing:1.3px}.pill{border:1px solid #ffffff38;border-radius:99px;padding:7px 11px;font-size:12px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.card{background:var(--white);border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:var(--shadow);margin:14px 0}.metric{padding:17px}.metric .k{font-size:12px;color:var(--muted);font-weight:700}.metric .v{font-size:25px;font-weight:900;margin-top:7px;color:var(--green)}.metric .sub{font-size:11px;color:var(--muted);margin-top:4px}.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.head h2{margin:0;font-size:18px}.muted{color:var(--muted);font-size:12px;line-height:1.5}.login{max-width:440px;margin:45px auto}.field{margin:12px 0}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:6px}.field input,.field select{width:100%;padding:13px;border:1px solid var(--line);border-radius:11px;background:#fff}.status{padding:11px 13px;border-radius:11px;background:#edf4ee;color:var(--green);font-size:13px;margin:10px 0}.bad{background:#fff0ed;color:var(--red)}.order{border:1px solid var(--line);border-radius:13px;padding:14px;margin:10px 0}.orderhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}.ordername{font-weight:850}.tagstatus{display:inline-block;border-radius:99px;padding:5px 9px;background:#edf4ee;color:var(--green);font-size:11px;font-weight:800;text-transform:capitalize}.orderdetails{font-size:12px;color:var(--muted);margin:8px 0;overflow-wrap:anywhere}.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.actions select{padding:9px;border:1px solid var(--line);border-radius:9px;background:white}.menuitem{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}.menuitem:last-child{border-bottom:0}.hidden{display:none!important}.alertbox{border:1px solid #ead9a9;background:#fffaf0}.alertrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.smallbtn{padding:9px 12px;font-size:12px}.twocol{display:grid;grid-template-columns:1.25fr .75fr;gap:14px}.divider{height:1px;background:var(--line);margin:14px 0}.foot{font-size:11px;color:var(--muted);text-align:center;padding:16px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.twocol{grid-template-columns:1fr}.wrap{padding:12px}.topbar{padding:15px}.metric .v{font-size:22px}}@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.metric{padding:13px}}
+
+.nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0;position:sticky;top:0;background:var(--bg);z-index:5}
+.nav button{white-space:nowrap;flex:0 0 auto}.nav button.active{background:var(--gold);color:#203326}
+.page{display:none}.page.active{display:block}.pageintro{margin:10px 2px;color:var(--muted);font-size:12px}
+.profileline{padding:12px;border:1px solid var(--line);border-radius:12px;margin:8px 0;font-size:13px}
 </style></head>
 <body>
-<header><b>MAIMA EATS</b><small>Your Food Partner · Restaurant Owner</small></header>
-<main>
-<section id="login" class="card">
-<h2>Owner Login</h2>
-<p class="muted">Use the phone number registered with your MAIMA EATS owner account. Supabase phone OTP must be enabled for this login method.</p>
-<label>Phone number (with country code)</label><input id="phone" placeholder="+97798XXXXXXXX" autocomplete="tel">
-<button onclick="sendOtp()">Send OTP</button>
-<div id="otpArea" class="hidden"><label>Enter OTP</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code"><button onclick="verifyOtp()">Verify & Login</button></div>
-<div id="loginMsg" class="status">Not connected yet.</div>
+<header class="topbar"><div class="topinner"><div><div class="brand">MAIMA EATS</div><div class="tag">YOUR FOOD PARTNER · OWNER PANEL</div></div><div class="pill" id="topState">Secure owner access</div></div></header>
+<main class="wrap">
+<section id="login" class="card login"><h2 style="margin-top:0">Welcome, Restaurant Partner</h2><p class="muted">Sign in with the phone number registered to your restaurant owner account.</p><div class="field"><label>Phone number with country code</label><input id="phone" placeholder="+97798XXXXXXXX" autocomplete="tel"></div><button onclick="sendOtp()">Send OTP</button><div id="otpArea" class="hidden"><div class="field"><label>One-time password</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter OTP"></div><button class="gold" onclick="verifyOtp()">Verify & Open Dashboard</button></div><div id="loginMsg" class="status">Ready to sign in.</div></section>
+<section id="app" class="hidden">
+<div class="head" style="padding:8px 2px"><div><h2 id="restaurantName">Restaurant Dashboard</h2><div class="muted" id="restaurantAddress"></div></div><div class="actions"><span class="tagstatus">Owner view</span><button class="outline smallbtn" onclick="logout()">Log out</button></div></div>
+<nav class="nav" aria-label="Owner dashboard pages">
+<button class="active" data-page="home" onclick="showPage('home',this)">Home</button>
+<button data-page="ordersPage" onclick="showPage('ordersPage',this)">Orders</button>
+<button data-page="businessPage" onclick="showPage('businessPage',this)">Business</button>
+<button data-page="earningsPage" onclick="showPage('earningsPage',this)">Earnings</button>
+<button data-page="accountPage" onclick="showPage('accountPage',this)">Account</button>
+<button data-page="settingsPage" onclick="showPage('settingsPage',this)">Settings</button>
+<button data-page="supportPage" onclick="showPage('supportPage',this)">Support</button>
+</nav>
+<section id="home" class="page active">
+<div class="pageintro">Your restaurant at a glance.</div>
+<div class="grid">
+<div class="card metric"><div class="k">TODAY'S ORDERS</div><div class="v" id="mOrders">—</div><div class="sub">Orders received today</div></div>
+<div class="card metric"><div class="k">TODAY'S SALES</div><div class="v" id="mSales">NPR —</div><div class="sub">Based on order totals</div></div>
+<div class="card metric"><div class="k">OWNER SHARE · 85%</div><div class="v" id="mOwner">NPR —</div><div class="sub">Estimate from food amount</div></div>
+<div class="card metric"><div class="k">ADMIN COMMISSION · 15%</div><div class="v" id="mAdmin">NPR —</div><div class="sub">Estimate from food amount</div></div>
+</div>
+<div class="card alertbox"><div class="head"><div><h2>New Order Alert</h2><div class="muted">Siren or bell with spoken announcement</div></div><span class="tagstatus" id="alertState">Sound off</span></div><div class="alertrow" style="margin-top:12px"><select id="alertStyle"><option value="siren">Siren + voice</option><option value="bell">Bell + voice</option></select><select id="voiceToggle"><option value="on">Voice ON</option><option value="off">Voice OFF</option></select><button class="gold" id="enableBtn" onclick="enableSound()">Enable Alert</button><button class="outline" onclick="testAlert()">Test Alert</button><button class="danger" id="stopBtn" onclick="stopAlert()" disabled>Stop</button></div><div class="muted" id="soundMsg" style="margin-top:9px">Tap Enable Alert once. Keep this page open for alerts.</div></div>
 </section>
-<section id="dashboard" class="hidden">
-<div class="card top"><div><h2 id="restaurantName">Restaurant Dashboard</h2><div id="restaurantAddress" class="muted"></div></div><button class="gold" onclick="logout()">Logout</button></div>
-<div class="card"><h3>Order Ring Alert</h3><div id="soundMsg" class="status">Sound is not enabled yet. Tap Enable Ring Alert once on this phone.</div>
-<label for="alertStyle">New order alert sound</label><select id="alertStyle"><option value="siren">Emergency siren + voice announcement</option><option value="bell">Loud bell + voice announcement</option></select>
-<label for="voiceToggle">Voice announcement</label><select id="voiceToggle"><option value="on">ON — announce new order</option><option value="off">OFF — sound only</option></select>
-<button id="enableSoundBtn" class="gold" onclick="enableOrderSound()">Enable Ring Alert</button><button id="testSoundBtn" onclick="testOrderAlert()">Test Sound + Voice</button><button id="stopSoundBtn" onclick="stopOrderSound()" disabled>Stop Ring</button>
-<div class="muted">Keep this dashboard open and phone media volume high. New pending orders are checked every 8 seconds. Voice playback depends on browser/device audio settings.</div></div>
-<div class="card"><h3>Orders</h3><div id="ordersMsg" class="muted">Loading orders…</div><div id="orders"></div></div>
-<div class="card"><h3>Menu Items</h3><div id="menuMsg" class="muted">Loading menu…</div><div id="menu"></div></div>
-</section>
-<div class="card muted"><b>Security note:</b> This page uses the public publishable key only. Owner access is checked through your signed-in Supabase account and the existing restaurant_users mapping. No secret/service_role key is included.</div>
-</main>
+<section id="ordersPage" class="page"><div class="pageintro">Review incoming orders and update preparation status.</div><section class="card"><div class="head"><h2>Order Management</h2><button class="outline smallbtn" onclick="loadOrders()">Refresh</button></div><div id="ordersMsg" class="muted" style="margin-top:10px">Loading orders…</div><div id="orders"></div></section></section>
+<section id="businessPage" class="page"><div class="pageintro">Restaurant details and menu overview.</div><section><div class="card"><div class="head"><h2>Menu Items</h2><span class="tagstatus" id="menuCount">—</span></div><div id="menuMsg" class="muted" style="margin-top:10px">Loading menu…</div><div id="menu"></div><div class="divider"></div><div class="muted">Menu editing and availability controls will be connected after the existing menu permissions and image-upload setup are checked. This view does not change your menu data.</div></div>
+<div class="card"><h2 style="margin-top:0">Sales Summary</h2><div class="muted">The totals above are calculated from orders currently returned by your database. Only delivered orders are included in the estimated owner/admin share.</div><div class="divider"></div><div class="muted"><b>Settlement split</b><br>Restaurant owner: 85% of food amount<br>MAIMA EATS: 15% of food amount<br>Delivery charge is separate from this split.</div></div></section></section>
+<section id="earningsPage" class="page"><div class="pageintro">Indicative split from delivered orders; final settlements depend on verified payment records.</div><div class="grid"><div class="card metric"><div class="k">OWNER SHARE</div><div class="v" id="earnOwner">NPR —</div><div class="sub">85% of eligible food amount</div></div><div class="card metric"><div class="k">MAIMA COMMISSION</div><div class="v" id="earnAdmin">NPR —</div><div class="sub">15% of eligible food amount</div></div></div><div class="card"><h2>Settlement information</h2><p class="muted">Delivery charges are separate and belong to the rider. Wallet withdrawals and gateway payouts will be connected after settlement tables and payment-provider configuration are verified.</p></div></section>
+<section id="accountPage" class="page"><div class="pageintro">Your owner and restaurant account details.</div><div class="card"><h2>Account</h2><div class="profileline">Restaurant: <b id="accountRestaurant">—</b></div><div class="profileline">Registered phone: <b id="accountPhone">Shown by your login provider</b></div><p class="muted">For owner identity, KYC or phone changes, contact MAIMA EATS Admin. Do not share your OTP.</p></div></section>
+<section id="settingsPage" class="page"><div class="pageintro">Dashboard preferences for this device.</div><div class="card"><h2>Alert Settings</h2><p class="muted">Choose alert type and voice from the Home page. Browser sound requires a user tap and this dashboard to remain open.</p><button class="outline" onclick="showPage('home',document.querySelector('[data-page=home]'))">Open alert controls</button></div><div class="card"><h2>Language</h2><p class="muted">English / नेपाली language switching can be added in the next update.</p></div></section>
+<section id="supportPage" class="page"><div class="pageintro">Help for restaurant partners.</div><div class="card"><h2>Support & Reviews</h2><p class="muted">Customer reviews, complaints and live support chat are planned for the next integration. Contact your MAIMA EATS Admin for urgent order or account issues.</p></div></section>
+</section><div class="foot">MAIMA EATS · Your Food Partner · Owner Dashboard</div></main>
 <script>
-const SUPABASE_URL = "https://tfifupglhnnjbnqhzvrb.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_epQ-cTMHi2jilX8XQ3vdmA_v_YxKdg-";
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-let restaurantId = null;
-let soundEnabled = false;
-let audioContext = null;
-let ringTimer = null;
-let seenOrderIds = new Set();
-let alertOrderIds = new Set();
-let firstOrderLoad = true;
-let pollTimer = null;
-let voiceTimer = null;
-const el = id => document.getElementById(id);
- function msg(id,text,bad=false){el(id).textContent=text;el(id).className='status'+(bad?' bad':'');}
-async function sendOtp(){
- const phone=el('phone').value.trim();
- if(!phone){msg('loginMsg','Enter your phone number, including country code.',true);return;}
- msg('loginMsg','Sending OTP…');
- const {error}=await sb.auth.signInWithOtp({phone});
- if(error){msg('loginMsg',error.message,true);return;}
- el('otpArea').classList.remove('hidden');msg('loginMsg','OTP sent. Check your SMS.');
-}
-async function verifyOtp(){
- const phone=el('phone').value.trim(), token=el('otp').value.trim();
- const {data,error}=await sb.auth.verifyOtp({phone,token,type:'sms'});
- if(error){msg('loginMsg',error.message,true);return;}
- await loadOwner(data.user);
-}
-async function loadOwner(user){
- if(!user){msg('loginMsg','Please login first.',true);return;}
- msg('loginMsg','Checking restaurant owner access…');
- const {data:link,error}=await sb.from('restaurant_users').select('restaurant_id').eq('user_id',user.id).limit(1).maybeSingle();
- if(error){msg('loginMsg','Owner access check failed: '+error.message,true);return;}
- if(!link){msg('loginMsg','This account is not linked to a restaurant owner profile. Ask MAIMA EATS Admin to link your account.',true);return;}
- restaurantId=link.restaurant_id;
- const {data:restaurant,error:re}=await sb.from('restaurants').select('id,name,address').eq('id',restaurantId).maybeSingle();
- if(re||!restaurant){msg('loginMsg','Restaurant profile could not be loaded: '+(re?.message||'No restaurant found'),true);return;}
- el('restaurantName').textContent=restaurant.name||'Restaurant Dashboard';
- el('restaurantAddress').textContent=restaurant.address||'';
- el('login').classList.add('hidden');el('dashboard').classList.remove('hidden');
- await Promise.all([loadOrders(),loadMenu()]);
- startOrderPolling();
-}
-async function loadOrders(isPoll=false){
- if(!isPoll) el('ordersMsg').textContent='Loading orders…';
- const {data,error}=await sb.from('orders').select('id,customer_name,phone,address,items,total,status,payment_method,payment_status,created_at').eq('restaurant_id',restaurantId).order('created_at',{ascending:false}).limit(50);
- if(error){if(!isPoll)el('ordersMsg').textContent='Could not load orders: '+error.message;return;}
- if(firstOrderLoad){data.forEach(o=>seenOrderIds.add(o.id));firstOrderLoad=false;}
- else { data.forEach(o=>{ if(!seenOrderIds.has(o.id)){seenOrderIds.add(o.id);if(o.status==='pending'){alertOrderIds.add(o.id);startRinging(o);showOrderNotification(o);} } }); }
- data.forEach(o=>{if(o.status!=='pending')alertOrderIds.delete(o.id);});
- if(!alertOrderIds.size)stopOrderSound(false);
- el('ordersMsg').textContent=data.length?`${data.length} recent order(s)`:'No orders found.';
- el('orders').innerHTML='';
- data.forEach(o=>{
-  const div=document.createElement('div');div.className='order';
-  const title=document.createElement('strong');title.textContent=`Order ${o.id.slice(0,8)} · ${o.status}`;
-  const info=document.createElement('div');info.className='muted';info.textContent=`${o.customer_name||'Customer'} · NPR ${o.total} · ${o.payment_method||'Payment not set'} (${o.payment_status||'unknown'})`;
-  const details=document.createElement('div');details.className='muted';details.textContent=typeof o.items==='string'?o.items:JSON.stringify(o.items);
-  div.append(title,info,details);
-  if(['pending','accepted','preparing'].includes(o.status)){
-   const sel=document.createElement('select');
-   const options=o.status==='pending'?['accepted','rejected']:o.status==='accepted'?['preparing']:['ready_for_pickup'];
-   options.forEach(v=>{const op=document.createElement('option');op.value=v;op.textContent=v.replaceAll('_',' ');sel.append(op);});
-   const btn=document.createElement('button');btn.textContent='Update status';btn.onclick=()=>updateOrder(o.id,sel.value,btn);
-   div.append(sel,btn);
-  }
-  el('orders').append(div);
- });
-}
- async function updateOrder(id,status,button){
- button.disabled=true;button.textContent='Updating…';
- const {error}=await sb.rpc('maima_owner_update_order_status',{p_order_id:id,p_new_status:status});
- if(error){alert('Update failed: '+error.message);button.disabled=false;button.textContent='Update status';return;}
- alertOrderIds.delete(id);if(!alertOrderIds.size)stopOrderSound(false);
- await loadOrders();
-}
-async function loadMenu(){
- const {data,error}=await sb.from('menu_items').select('id,name,category,price,discount_percent,is_available').eq('restaurant_id',restaurantId).order('name');
- if(error){el('menuMsg').textContent='Could not load menu: '+error.message;return;}
- el('menuMsg').textContent=data.length?`${data.length} menu item(s)`:'No menu items found.';
- el('menu').innerHTML='';
- data.forEach(m=>{const d=document.createElement('div');d.className='order';d.textContent=`${m.name} · NPR ${m.price} · ${m.discount_percent||0}% discount · ${m.is_available?'Available':'Unavailable'}`;el('menu').append(d);});
-}
-function enableOrderSound(){
- try{
-  const AC=window.AudioContext||window.webkitAudioContext;
-  if(!AC){el('soundMsg').textContent='This browser does not support audio alerts.';return;}
-  audioContext=audioContext||new AC();
-  audioContext.resume();soundEnabled=true;
-  el('soundMsg').textContent='Alert enabled. Use Test Sound + Voice to check the siren/bell and announcement.';
-  el('enableSoundBtn').textContent='Sound Enabled';el('enableSoundBtn').disabled=true;
-  if(alertOrderIds.size)startRinging();
- }catch(e){el('soundMsg').textContent='Could not enable sound: '+e.message;}
-}
-function playBell(){
- if(!soundEnabled||!audioContext)return;
- const t=audioContext.currentTime;
- [0,0.34,0.68].forEach((offset,i)=>{
-  const osc=audioContext.createOscillator(),gain=audioContext.createGain();
-  osc.type='sine';osc.frequency.setValueAtTime(i===1?1320:990,t+offset);
-  gain.gain.setValueAtTime(0.0001,t+offset);
-  gain.gain.exponentialRampToValueAtTime(0.30,t+offset+0.018);
-  gain.gain.exponentialRampToValueAtTime(0.0001,t+offset+0.48);
-  osc.connect(gain);gain.connect(audioContext.destination);osc.start(t+offset);osc.stop(t+offset+0.5);
- });
-}
-function playSiren(){
- if(!soundEnabled||!audioContext)return;
- const t=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();
- osc.type='sawtooth';osc.frequency.setValueAtTime(680,t);osc.frequency.linearRampToValueAtTime(1250,t+0.55);osc.frequency.linearRampToValueAtTime(680,t+1.1);
- gain.gain.setValueAtTime(0.0001,t);gain.gain.exponentialRampToValueAtTime(0.20,t+0.06);gain.gain.setValueAtTime(0.20,t+0.95);gain.gain.exponentialRampToValueAtTime(0.0001,t+1.12);
- osc.connect(gain);gain.connect(audioContext.destination);osc.start(t);osc.stop(t+1.15);
-}
-function speakNewOrder(order){
- if(!('speechSynthesis' in window)||el('voiceToggle').value!=='on')return;
- window.speechSynthesis.cancel();
- const customer=(order?.customer_name||'Customer').replace(/[<>]/g,'');
- const amount=Number(order?.total||0);
-  const utter=new SpeechSynthesisUtterance(`Attention. MAIMA EATS. New order received. Customer ${customer}. Total amount ${amount} rupees. Please check the order.`);
- utter.lang='en-IN';utter.rate=0.92;utter.pitch=1.0;utter.volume=1;
- window.speechSynthesis.speak(utter);
-}
-function playAlertPattern(){
- if(el('alertStyle').value==='bell')playBell();else playSiren();
-}
-function testOrderAlert(){
- if(!soundEnabled){enableOrderSound();}
- if(audioContext)audioContext.resume();
- playAlertPattern();
- speakNewOrder({customer_name:'Test Customer',total:199});
- el('soundMsg').textContent='Testing alert sound and voice announcement.';
-}
-function startRinging(order=null){
- if(!soundEnabled)return;
- if(order)speakNewOrder(order);
- if(ringTimer||!alertOrderIds.size)return;
- playAlertPattern();
- ringTimer=window.setInterval(()=>{if(alertOrderIds.size)playAlertPattern();else stopOrderSound(false);},2200);
- el('stopSoundBtn').disabled=false;
- el('soundMsg').textContent='NEW ORDER! Alert is repeating until you stop it or update the order.';
-}
-function stopOrderSound(clearAlerts=true){
- if(ringTimer){clearInterval(ringTimer);ringTimer=null;}
- if('speechSynthesis' in window)window.speechSynthesis.cancel();
- if(clearAlerts)alertOrderIds.clear();
- el('stopSoundBtn').disabled=true;
- if(soundEnabled)el('soundMsg').textContent='Ring alert is enabled and waiting for a new order.';
-}
-function showOrderNotification(order){
- if('Notification' in window && Notification.permission==='granted'){
-  try{new Notification('MAIMA EATS — New Order',{body:`${order.customer_name||'Customer'} · NPR ${order.total}`});}catch(e){}
- }
-}
-function startOrderPolling(){
- if(pollTimer)clearInterval(pollTimer);
- pollTimer=window.setInterval(()=>loadOrders(true),8000);
-}
-async function logout(){stopOrderSound();if(pollTimer)clearInterval(pollTimer);await sb.auth.signOut();restaurantId=null;el('dashboard').classList.add('hidden');el('login').classList.remove('hidden');msg('loginMsg','Logged out.');}
-(async()=>{const {data:{session}}=await sb.auth.getSession();if(session?.user)await loadOwner(session.user);})();
+const SUPABASE_URL='https://tfifupglhnnjbnqhzvrb.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_epQ-cTMHi2jilX8XQ3vdmA_v_YxKdg-';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);let restaurantId=null,seen=new Set(),alertIds=new Set(),firstLoad=true,ctx=null,ring=null,poll=null;
+function showPage(id,button){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));let target=$(id);if(target)target.classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active')}
+function setMsg(id,t,bad=false){$(id).textContent=t;$(id).className='status'+(bad?' bad':'')}
+async function sendOtp(){let phone=$('phone').value.trim();if(!phone)return setMsg('loginMsg','Enter phone number with country code.',true);setMsg('loginMsg','Sending OTP…');let {error}=await sb.auth.signInWithOtp({phone});if(error)return setMsg('loginMsg',error.message,true);$('otpArea').classList.remove('hidden');setMsg('loginMsg','OTP sent. Check your SMS.')}
+async function verifyOtp(){let {data,error}=await sb.auth.verifyOtp({phone:$('phone').value.trim(),token:$('otp').value.trim(),type:'sms'});if(error)return setMsg('loginMsg',error.message,true);await loadOwner(data.user)}
+async function loadOwner(user){if(!user)return;setMsg('loginMsg','Checking owner access…');let {data:link,error}=await sb.from('restaurant_users').select('restaurant_id').eq('user_id',user.id).limit(1).maybeSingle();if(error)return setMsg('loginMsg','Owner check failed: '+error.message,true);if(!link)return setMsg('loginMsg','This account is not linked to a restaurant. Ask MAIMA EATS Admin.',true);restaurantId=link.restaurant_id;let {data:r,error:re}=await sb.from('restaurants').select('id,name,address').eq('id',restaurantId).maybeSingle();if(re||!r)return setMsg('loginMsg','Restaurant profile unavailable.',true);$('restaurantName').textContent=r.name||'Restaurant Dashboard';$('restaurantAddress').textContent=r.address||'';if($('accountRestaurant'))$('accountRestaurant').textContent=r.name||'—';$('login').classList.add('hidden');$('app').classList.remove('hidden');$('topState').textContent='Signed in · '+(r.name||'Restaurant');await Promise.all([loadOrders(),loadMenu()]);if(poll)clearInterval(poll);poll=setInterval(()=>loadOrders(true),8000)}
+async function loadOrders(isPoll=false){if(!restaurantId)return;let {data,error}=await sb.from('orders').select('id,customer_name,phone,address,items,total,food_amount,delivery_charge,status,payment_method,payment_status,created_at').eq('restaurant_id',restaurantId).order('created_at',{ascending:false}).limit(100);if(error){$('ordersMsg').textContent='Order loading failed: '+error.message;return}if(firstLoad){data.forEach(o=>seen.add(o.id));firstLoad=false}else data.forEach(o=>{if(!seen.has(o.id)){seen.add(o.id);if(o.status==='pending'){alertIds.add(o.id);startAlert(o);notify(o)}}});data.forEach(o=>{if(o.status!=='pending')alertIds.delete(o.id)});if(!alertIds.size)stopAlert(false);$('ordersMsg').textContent=data.length?`${data.length} recent orders`:'No orders yet.';$('orders').innerHTML='';let today=new Date();today.setHours(0,0,0,0);let todays=data.filter(o=>new Date(o.created_at)>=today);let sales=todays.reduce((s,o)=>s+Number(o.total||0),0);let delivered=todays.filter(o=>o.status==='delivered');let food=delivered.reduce((s,o)=>s+Number(o.food_amount??o.total??0),0);$('mOrders').textContent=todays.length;$('mSales').textContent='NPR '+Math.round(sales).toLocaleString('en-IN');$('mOwner').textContent='NPR '+Math.round(food*.85).toLocaleString('en-IN');$('mAdmin').textContent='NPR '+Math.round(food*.15).toLocaleString('en-IN');if($('earnOwner'))$('earnOwner').textContent='NPR '+Math.round(food*.85).toLocaleString('en-IN');if($('earnAdmin'))$('earnAdmin').textContent='NPR '+Math.round(food*.15).toLocaleString('en-IN');data.forEach(o=>{let d=document.createElement('div');d.className='order';let h=document.createElement('div');h.className='orderhead';let n=document.createElement('div');n.className='ordername';n.textContent='Order #'+o.id.slice(0,8)+' · '+(o.customer_name||'Customer');let st=document.createElement('span');st.className='tagstatus';st.textContent=(o.status||'pending').replaceAll('_',' ');h.append(n,st);let info=document.createElement('div');info.className='orderdetails';info.textContent='NPR '+Number(o.total||0)+' · '+(o.payment_method||'payment n/a')+' · '+(o.payment_status||'status n/a')+' · '+new Date(o.created_at).toLocaleString();let items=document.createElement('div');items.className='orderdetails';items.textContent=typeof o.items==='string'?o.items:JSON.stringify(o.items||[]);d.append(h,info,items);if(['pending','accepted','preparing'].includes(o.status)){let a=document.createElement('div');a.className='actions';let s=document.createElement('select');let opts=o.status==='pending'?['accepted','rejected']:o.status==='accepted'?['preparing']:['ready_for_pickup'];opts.forEach(v=>{let op=document.createElement('option');op.value=v;op.textContent=v.replaceAll('_',' ');s.append(op)});let b=document.createElement('button');b.className='smallbtn';b.textContent='Update status';b.onclick=()=>updateStatus(o.id,s.value,b);a.append(s,b);d.append(a)}$('orders').append(d)})}
+async function updateStatus(id,status,b){b.disabled=true;b.textContent='Updating…';let {error}=await sb.rpc('maima_owner_update_order_status',{p_order_id:id,p_new_status:status});if(error){alert(error.message);b.disabled=false;b.textContent='Update status';return}alertIds.delete(id);if(!alertIds.size)stopAlert(false);await loadOrders()}
+async function loadMenu(){let {data,error}=await sb.from('menu_items').select('id,name,category,price,discount_percent,is_available').eq('restaurant_id',restaurantId).order('name');if(error){$('menuMsg').textContent='Menu loading failed: '+error.message;return}$('menuMsg').textContent=data.length?'Your current menu':'No menu items found.';$('menuCount').textContent=data.length+' items';$('menu').innerHTML='';data.forEach(m=>{let d=document.createElement('div');d.className='menuitem';let l=document.createElement('span');l.textContent=m.name+' · '+(m.is_available?'Available':'Unavailable');let r=document.createElement('b');r.textContent='NPR '+m.price;d.append(l,r);$('menu').append(d)})}
+function enableSound(){try{let AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Audio is not supported');ctx=ctx||new AC();ctx.resume();$('alertState').textContent='Sound enabled';$('enableBtn').disabled=true;$('soundMsg').textContent='Alert enabled. Tap Test Alert to check.';if(alertIds.size)startAlert()}catch(e){$('soundMsg').textContent=e.message}}
+function bell(){if(!ctx)return;let t=ctx.currentTime;[0,.32,.64].forEach((x,i)=>{let o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=i===1?1320:990;g.gain.setValueAtTime(.0001,t+x);g.gain.exponentialRampToValueAtTime(.25,t+x+.02);g.gain.exponentialRampToValueAtTime(.0001,t+x+.48);o.connect(g);g.connect(ctx.destination);o.start(t+x);o.stop(t+x+.5)})}
+function siren(){if(!ctx)return;let t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.frequency.setValueAtTime(650,t);o.frequency.linearRampToValueAtTime(1250,t+.55);o.frequency.linearRampToValueAtTime(650,t+1.1);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.05);g.gain.setValueAtTime(.16,t+.95);g.gain.exponentialRampToValueAtTime(.0001,t+1.12);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+1.15)}
+function sound(){if($('alertStyle').value==='bell')bell();else siren()}
+function speak(o){if(!('speechSynthesis'in window)||$('voiceToggle').value==='off')return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(`Attention MAIMA EATS. New order received. Customer ${o?.customer_name||'Customer'}. Please check the dashboard.`);u.lang='en-IN';u.rate=.92;u.volume=1;speechSynthesis.speak(u)}
+function testAlert(){if(!ctx)enableSound();if(ctx)ctx.resume();sound();speak({customer_name:'Test Customer'});$('soundMsg').textContent='Test alert played. If silent, check phone media volume and browser sound permission.'}
+function startAlert(o){if(!ctx)return;if(o)speak(o);if(ring||!alertIds.size)return;sound();ring=setInterval(()=>{if(alertIds.size)sound();else stopAlert(false)},2200);$('stopBtn').disabled=false;$('alertState').textContent='New order alerting';$('soundMsg').textContent='New pending order received. Alert repeats until stopped or order status changes.'}
+function stopAlert(clear=true){if(ring){clearInterval(ring);ring=null}if('speechSynthesis'in window)speechSynthesis.cancel();if(clear)alertIds.clear();$('stopBtn').disabled=true;$('alertState').textContent='Sound enabled';$('soundMsg').textContent='Waiting for new orders.'}
+function notify(o){if('Notification'in window&&Notification.permission==='granted')try{new Notification('MAIMA EATS — New Order',{body:`${o.customer_name||'Customer'} · NPR ${o.total||0}`})}catch(e){}}
+async function logout(){stopAlert();if(poll)clearInterval(poll);await sb.auth.signOut();location.reload()}
+(async()=>{let {data:{session}}=await sb.auth.getSession();if(session?.user)await loadOwner(session.user)})();
 </script></body></html>

@@ -29,7 +29,11 @@ button{border:0;border-radius:9px;padding:11px 14px;background:var(--g2);color:w
 </section>
 <section id="dashboard" class="hidden">
 <div class="card top"><div><h2 id="restaurantName">Restaurant Dashboard</h2><div id="restaurantAddress" class="muted"></div></div><button class="gold" onclick="logout()">Logout</button></div>
-<div class="card"><h3>Order Ring Alert</h3><div id="soundMsg" class="status">Sound is not enabled yet. Tap Enable Ring Alert once on this phone.</div><button id="enableSoundBtn" class="gold" onclick="enableOrderSound()">Enable Ring Alert</button><button id="stopSoundBtn" onclick="stopOrderSound()" disabled>Stop Ring</button><div class="muted">Keep this dashboard open. New pending orders are checked automatically every 8 seconds.</div></div>
+<div class="card"><h3>Order Ring Alert</h3><div id="soundMsg" class="status">Sound is not enabled yet. Tap Enable Ring Alert once on this phone.</div>
+<label for="alertStyle">New order alert sound</label><select id="alertStyle"><option value="siren">Emergency siren + voice announcement</option><option value="bell">Loud bell + voice announcement</option></select>
+<label for="voiceToggle">Voice announcement</label><select id="voiceToggle"><option value="on">ON — announce new order</option><option value="off">OFF — sound only</option></select>
+<button id="enableSoundBtn" class="gold" onclick="enableOrderSound()">Enable Ring Alert</button><button id="testSoundBtn" onclick="testOrderAlert()">Test Sound + Voice</button><button id="stopSoundBtn" onclick="stopOrderSound()" disabled>Stop Ring</button>
+<div class="muted">Keep this dashboard open and phone media volume high. New pending orders are checked every 8 seconds. Voice playback depends on browser/device audio settings.</div></div>
 <div class="card"><h3>Orders</h3><div id="ordersMsg" class="muted">Loading orders…</div><div id="orders"></div></div>
 <div class="card"><h3>Menu Items</h3><div id="menuMsg" class="muted">Loading menu…</div><div id="menu"></div></div>
 </section>
@@ -47,8 +51,9 @@ let seenOrderIds = new Set();
 let alertOrderIds = new Set();
 let firstOrderLoad = true;
 let pollTimer = null;
+let voiceTimer = null;
 const el = id => document.getElementById(id);
-function msg(id,text,bad=false){el(id).textContent=text;el(id).className='status'+(bad?' bad':'');}
+ function msg(id,text,bad=false){el(id).textContent=text;el(id).className='status'+(bad?' bad':'');}
 async function sendOtp(){
  const phone=el('phone').value.trim();
  if(!phone){msg('loginMsg','Enter your phone number, including country code.',true);return;}
@@ -83,7 +88,7 @@ async function loadOrders(isPoll=false){
  const {data,error}=await sb.from('orders').select('id,customer_name,phone,address,items,total,status,payment_method,payment_status,created_at').eq('restaurant_id',restaurantId).order('created_at',{ascending:false}).limit(50);
  if(error){if(!isPoll)el('ordersMsg').textContent='Could not load orders: '+error.message;return;}
  if(firstOrderLoad){data.forEach(o=>seenOrderIds.add(o.id));firstOrderLoad=false;}
- else { data.forEach(o=>{ if(!seenOrderIds.has(o.id)){seenOrderIds.add(o.id);if(o.status==='pending'){alertOrderIds.add(o.id);startRinging();showOrderNotification(o);} } }); }
+ else { data.forEach(o=>{ if(!seenOrderIds.has(o.id)){seenOrderIds.add(o.id);if(o.status==='pending'){alertOrderIds.add(o.id);startRinging(o);showOrderNotification(o);} } }); }
  data.forEach(o=>{if(o.status!=='pending')alertOrderIds.delete(o.id);});
  if(!alertOrderIds.size)stopOrderSound(false);
  el('ordersMsg').textContent=data.length?`${data.length} recent order(s)`:'No orders found.';
@@ -104,7 +109,7 @@ async function loadOrders(isPoll=false){
   el('orders').append(div);
  });
 }
-async function updateOrder(id,status,button){
+ async function updateOrder(id,status,button){
  button.disabled=true;button.textContent='Updating…';
  const {error}=await sb.rpc('maima_owner_update_order_status',{p_order_id:id,p_new_status:status});
  if(error){alert('Update failed: '+error.message);button.disabled=false;button.textContent='Update status';return;}
@@ -124,32 +129,61 @@ function enableOrderSound(){
   if(!AC){el('soundMsg').textContent='This browser does not support audio alerts.';return;}
   audioContext=audioContext||new AC();
   audioContext.resume();soundEnabled=true;
-  el('soundMsg').textContent='Ring alert enabled. Keep phone media volume high and this dashboard open.';
+  el('soundMsg').textContent='Alert enabled. Use Test Sound + Voice to check the siren/bell and announcement.';
   el('enableSoundBtn').textContent='Sound Enabled';el('enableSoundBtn').disabled=true;
   if(alertOrderIds.size)startRinging();
  }catch(e){el('soundMsg').textContent='Could not enable sound: '+e.message;}
 }
-function playRingBurst(){
+function playBell(){
  if(!soundEnabled||!audioContext)return;
- const now=audioContext.currentTime;
- [0,0.28,0.56].forEach((offset,i)=>{
+ const t=audioContext.currentTime;
+ [0,0.34,0.68].forEach((offset,i)=>{
   const osc=audioContext.createOscillator(),gain=audioContext.createGain();
-  osc.type='sawtooth';osc.frequency.value=i===1?1046:880;
-  gain.gain.setValueAtTime(0.0001,now+offset);
-  gain.gain.exponentialRampToValueAtTime(0.22,now+offset+0.025);
-  gain.gain.exponentialRampToValueAtTime(0.0001,now+offset+0.19);
-  osc.connect(gain);gain.connect(audioContext.destination);
-  osc.start(now+offset);osc.stop(now+offset+0.21);
+  osc.type='sine';osc.frequency.setValueAtTime(i===1?1320:990,t+offset);
+  gain.gain.setValueAtTime(0.0001,t+offset);
+  gain.gain.exponentialRampToValueAtTime(0.30,t+offset+0.018);
+  gain.gain.exponentialRampToValueAtTime(0.0001,t+offset+0.48);
+  osc.connect(gain);gain.connect(audioContext.destination);osc.start(t+offset);osc.stop(t+offset+0.5);
  });
 }
-function startRinging(){
- if(!soundEnabled||ringTimer||!alertOrderIds.size)return;
- playRingBurst();ringTimer=window.setInterval(()=>{if(alertOrderIds.size)playRingBurst();else stopOrderSound(false);},1500);
+function playSiren(){
+ if(!soundEnabled||!audioContext)return;
+ const t=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();
+ osc.type='sawtooth';osc.frequency.setValueAtTime(680,t);osc.frequency.linearRampToValueAtTime(1250,t+0.55);osc.frequency.linearRampToValueAtTime(680,t+1.1);
+ gain.gain.setValueAtTime(0.0001,t);gain.gain.exponentialRampToValueAtTime(0.20,t+0.06);gain.gain.setValueAtTime(0.20,t+0.95);gain.gain.exponentialRampToValueAtTime(0.0001,t+1.12);
+ osc.connect(gain);gain.connect(audioContext.destination);osc.start(t);osc.stop(t+1.15);
+}
+function speakNewOrder(order){
+ if(!('speechSynthesis' in window)||el('voiceToggle').value!=='on')return;
+ window.speechSynthesis.cancel();
+ const customer=(order?.customer_name||'Customer').replace(/[<>]/g,'');
+ const amount=Number(order?.total||0);
+  const utter=new SpeechSynthesisUtterance(`Attention. MAIMA EATS. New order received. Customer ${customer}. Total amount ${amount} rupees. Please check the order.`);
+ utter.lang='en-IN';utter.rate=0.92;utter.pitch=1.0;utter.volume=1;
+ window.speechSynthesis.speak(utter);
+}
+function playAlertPattern(){
+ if(el('alertStyle').value==='bell')playBell();else playSiren();
+}
+function testOrderAlert(){
+ if(!soundEnabled){enableOrderSound();}
+ if(audioContext)audioContext.resume();
+ playAlertPattern();
+ speakNewOrder({customer_name:'Test Customer',total:199});
+ el('soundMsg').textContent='Testing alert sound and voice announcement.';
+}
+function startRinging(order=null){
+ if(!soundEnabled)return;
+ if(order)speakNewOrder(order);
+ if(ringTimer||!alertOrderIds.size)return;
+ playAlertPattern();
+ ringTimer=window.setInterval(()=>{if(alertOrderIds.size)playAlertPattern();else stopOrderSound(false);},2200);
  el('stopSoundBtn').disabled=false;
- el('soundMsg').textContent='NEW ORDER! Ringing until you stop it or update the order.';
+ el('soundMsg').textContent='NEW ORDER! Alert is repeating until you stop it or update the order.';
 }
 function stopOrderSound(clearAlerts=true){
  if(ringTimer){clearInterval(ringTimer);ringTimer=null;}
+ if('speechSynthesis' in window)window.speechSynthesis.cancel();
  if(clearAlerts)alertOrderIds.clear();
  el('stopSoundBtn').disabled=true;
  if(soundEnabled)el('soundMsg').textContent='Ring alert is enabled and waiting for a new order.';

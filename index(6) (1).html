@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101a16">
+<title>MAIMA EATS | Your Food Partner</title>
+<style>
+:root{--bg:#0d1713;--panel:#14211b;--panel2:#192820;--gold:#d8bd78;--gold2:#f0d99c;--cream:#f5efdf;--muted:#b7b7a8;--line:rgba(216,189,120,.25);--danger:#d66c60}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#26392e 0,#0d1713 52%);color:var(--cream);font-family:Georgia,'Times New Roman',serif;min-height:100vh}button,input{font:inherit}button{cursor:pointer}.shell{max-width:760px;margin:auto;min-height:100vh;padding-bottom:92px}.topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 14px;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:45px;height:45px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold2);font-size:25px;font-weight:bold}.brand-name{font-size:20px;letter-spacing:2px;color:var(--gold2)}.tagline{font:10px Arial,sans-serif;letter-spacing:2px;color:var(--muted);margin-top:4px}.lang{border:1px solid var(--line);background:transparent;color:var(--gold2);padding:9px 12px;border-radius:24px;font:12px Arial,sans-serif}.hero{padding:28px 20px 22px}.eyebrow{color:var(--gold);letter-spacing:3px;font:10px Arial,sans-serif;text-transform:uppercase}.hero h1{font-size:clamp(30px,7vw,45px);font-weight:normal;line-height:1.12;margin:10px 0}.hero h1 em{color:var(--gold2);font-style:italic}.hero p{font:13px/1.7 Arial,sans-serif;color:var(--muted);max-width:440px;margin:0}.search-wrap{padding:0 20px 20px}.search{width:100%;padding:15px 17px;border-radius:30px;border:1px solid var(--line);background:#111e18;color:var(--cream);outline:none;font:14px Arial,sans-serif}.search:focus{border-color:var(--gold)}.section-head{display:flex;justify-content:space-between;align-items:end;padding:5px 20px 14px}.section-head h2{font-size:25px;font-weight:normal;margin:0;color:var(--gold2)}.section-head span{font:10px Arial,sans-serif;letter-spacing:1.5px;color:var(--muted)}.filters{display:flex;gap:9px;overflow-x:auto;padding:0 20px 18px;scrollbar-width:none}.filters button{white-space:nowrap;border:1px solid var(--line);border-radius:25px;background:transparent;color:var(--muted);padding:9px 15px;font:12px Arial,sans-serif}.filters button.active,.filters button:hover{background:var(--gold);color:#172019;border-color:var(--gold)}.menu{display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:0 20px}.food{background:linear-gradient(145deg,#1b2b22,#111d17);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 9px 25px #0003}.food-photo{height:132px;position:relative;background:linear-gradient(135deg,#344536,#17251c);overflow:hidden}.food-photo img{width:100%;height:100%;object-fit:cover;display:block;opacity:.9}.food-photo:after{content:'';position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#101a16b8)}.food-info{padding:12px}.food h3{font-size:17px;font-weight:normal;margin:0 0 6px}.food p{font:11px/1.4 Arial,sans-serif;color:var(--muted);min-height:30px;margin:0 0 12px}.food-bottom{display:flex;align-items:center;justify-content:space-between;gap:6px}.price{color:var(--gold2);font-size:16px}.add{border:1px solid var(--gold);background:transparent;color:var(--gold2);border-radius:22px;padding:7px 12px;font:11px Arial,sans-serif}.add:active{background:var(--gold);color:#111}.empty{grid-column:1/-1;color:var(--muted);font:14px Arial,sans-serif;padding:18px}.cart-panel,.checkout-panel{margin:26px 20px 0;padding:18px;background:linear-gradient(145deg,#1b2a21,#121e18);border:1px solid var(--line);border-radius:17px}.panel-title{font-size:23px;font-weight:normal;color:var(--gold2);margin:0 0 14px}.cart-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #ffffff12;padding:11px 0;font:13px Arial,sans-serif}.qty{display:flex;align-items:center;gap:9px}.qty button{width:27px;height:27px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--gold2)}.cart-total{display:flex;justify-content:space-between;padding-top:15px;color:var(--gold2);font-size:18px}.muted{font:12px Arial,sans-serif;color:var(--muted)}.field{width:100%;margin:7px 0;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:#0e1914;color:var(--cream);font:14px Arial,sans-serif;outline:none}.field:focus{border-color:var(--gold)}.primary{width:100%;border:0;border-radius:28px;padding:15px;background:linear-gradient(100deg,#b99a55,#ead59a);color:#182019;font:bold 13px Arial,sans-serif;letter-spacing:1px;margin-top:10px}.notice{font:11px/1.5 Arial,sans-serif;color:var(--muted);margin-top:12px}.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#0b1410f2;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}.nav-inner{max-width:760px;width:100%;display:flex;justify-content:space-around;padding:11px 8px 13px}.nav-inner a{color:var(--muted);text-decoration:none;text-align:center;font:10px Arial,sans-serif;letter-spacing:.5px}.nav-inner b{display:block;color:var(--gold);font-size:19px;font-weight:normal;margin-bottom:4px}.app-page{display:none;min-height:65vh;padding-bottom:24px}.app-page.active{display:block}.page-heading{padding:25px 20px 8px;color:var(--gold2);font-size:27px;font-weight:normal}.account-card{margin:18px 20px;padding:20px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#1b2a21,#121e18)}.account-card p{font:13px/1.7 Arial,sans-serif;color:var(--muted)}.nav-inner button{background:transparent;border:0;color:var(--muted);text-align:center;font:10px Arial,sans-serif;letter-spacing:.5px;min-width:58px}.nav-inner button b{display:block;color:var(--gold);font-size:19px;font-weight:normal;margin-bottom:4px}.nav-inner button.active{color:var(--gold2)}.nav-inner button.active b{color:var(--gold2)}.footer{text-align:center;padding:25px 15px;color:var(--muted);font:10px Arial,sans-serif;letter-spacing:1.5px}.footer strong{display:block;color:var(--gold);font:16px Georgia,serif;letter-spacing:2px;margin-bottom:5px}
+@media(min-width:600px){.menu{grid-template-columns:repeat(3,1fr)}.food-photo{height:150px}}@media(max-width:360px){.menu{grid-template-columns:1fr}.food{display:grid;grid-template-columns:115px 1fr}.food-photo{height:100%;min-height:145px}.food-info{padding:11px}.hero{padding-top:22px}}
+
+.auth-gate{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at top,#26392e,#0b1510 65%);display:flex;align-items:center;justify-content:center;padding:22px;overflow:auto}
+.auth-card{width:100%;max-width:430px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,#192820,#0e1914);padding:28px 22px;box-shadow:0 25px 70px #0009;text-align:center}
+.auth-logo{width:64px;height:64px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold2);font-size:34px;margin:0 auto 14px}
+.auth-card h1{font-weight:normal;color:var(--gold2);font-size:27px;margin:8px 0}.auth-card p{font:13px/1.6 Arial,sans-serif;color:var(--muted)}
+.auth-card input{width:100%;margin:8px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0b1510;color:var(--cream);font:15px Arial,sans-serif;outline:none}
+.auth-card button{width:100%;padding:14px;border-radius:25px;margin-top:10px;border:1px solid var(--gold);background:linear-gradient(100deg,#b99a55,#ead59a);color:#172019;font:bold 13px Arial,sans-serif}
+.auth-card button.secondary{background:transparent;color:var(--gold2)}.auth-status{min-height:38px;font:12px/1.5 Arial,sans-serif;color:var(--gold2);margin-top:12px;white-space:pre-wrap}
+.auth-small{font:10px Arial,sans-serif;color:var(--muted);margin-top:15px}
+
+.account-welcome{display:flex;align-items:center;gap:16px}.account-avatar{width:62px;height:62px;flex:0 0 62px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold2);font-size:32px}.account-welcome-text h2{font-size:21px;font-weight:normal;color:var(--gold2);margin:6px 0}.account-welcome-text p{margin:0;overflow-wrap:anywhere}.account-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 20px}.account-stat{min-width:0;text-align:center;padding:15px 6px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#1b2a21,#121e18)}.account-stat .stat-icon{display:block;color:var(--gold);font-size:18px}.account-stat strong{display:block;color:var(--gold2);font:21px Georgia,serif;margin:7px 0 4px}.account-stat span:last-child{font:10px Arial,sans-serif;color:var(--muted)}.premium-card{position:relative;overflow:hidden}.premium-card p{max-width:82%;margin:0 0 12px}.premium-gem{position:absolute;right:20px;top:28px;color:var(--gold2);font-size:45px;opacity:.8}.status-pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:6px 10px;color:var(--gold2);font:10px Arial,sans-serif;letter-spacing:1px}.premium-card .primary{position:relative;z-index:1}.account-menu-list{margin:16px 20px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#14211b}.account-link{display:flex;align-items:center;gap:13px;width:100%;padding:16px 14px;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--cream)}.account-link:last-child{border-bottom:0}.link-symbol{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;color:var(--gold2);font-size:20px;flex:0 0 38px}.account-link span:nth-child(2){display:grid;gap:4px;flex:1}.account-link strong{font:13px Arial,sans-serif;color:var(--cream)}.account-link small{font:11px Arial,sans-serif;color:var(--muted)}.account-link>b{font-size:23px;color:var(--gold)}.account-footnote{margin:16px 22px 26px;color:var(--muted);font:10px/1.6 Arial,sans-serif}.account-notice{margin:0 20px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--gold2);font:12px/1.5 Arial,sans-serif;background:#17251d}
+
+</style>
+</head>
+<body>
+
+<div class="auth-gate" id="authGate">
+ <div class="auth-card">
+  <div class="auth-logo">M</div><div class="brand-name">MAIMA EATS</div><div class="tagline">YOUR FOOD PARTNER</div>
+  <h1 id="authHeading">Welcome back</h1><p id="authIntro">Sign in to continue to your premium food experience.</p>
+  <input id="authPhone" type="tel" inputmode="numeric" placeholder="Nepal mobile number (98XXXXXXXX)" autocomplete="tel-national">
+  <button id="sendOtpBtn" onclick="sendMaimaOtp()">SEND LOGIN OTP</button>
+  <input id="authOtp" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" style="display:none">
+  <button id="verifyOtpBtn" onclick="verifyMaimaOtp()" style="display:none">VERIFY & CONTINUE</button>
+  <button class="secondary" id="googleBtn" onclick="maimaGoogleLogin()">CONTINUE WITH GOOGLE</button>
+  <div class="auth-status" id="authStatus" role="status"></div>
+  <div class="auth-small">Secure sign-in · Nepal</div>
+ </div>
+</div>
+
+<div class="shell">
+<header class="topbar"><div class="brand"><div class="brand-mark">M</div><div><div class="brand-name">MAIMA EATS</div><div class="tagline">YOUR FOOD PARTNER</div></div></div><button class="lang" id="langBtn" onclick="toggleLang()">नेपाली</button></header>
+<section class="app-page active" id="page-home">
+ <section class="hero"><div class="eyebrow" id="eyebrow">A taste worth remembering</div><h1 id="heroTitle">Discover the art<br>of <em>good food.</em></h1><p id="heroText">Beautifully prepared favourites, delivered fresh to your doorstep. A little luxury in every bite.</p></section>
+ <div class="search-wrap"><input class="search" id="search" placeholder="⌕  Search momo, pizza, biryani..." oninput="renderFoods()"></div>
+ <div style="padding:0 20px"><button class="primary" onclick="showPage('menu')">EXPLORE OUR MENU →</button></div>
+ <div class="section-head"><h2>Signature favourites</h2><span>MAIMA PICKS</span></div><div class="menu" id="homePicks"></div>
+ <footer class="footer"><strong>MAIMA EATS</strong>YOUR FOOD PARTNER · NEPAL</footer>
+</section>
+<section class="app-page" id="page-menu">
+ <h1 class="page-heading" id="menuTitle">Our Menu</h1><div class="section-head"><span id="menuCount">12 SIGNATURE PICKS</span></div>
+ <div class="filters" id="filters"><button class="active" data-cat="All" onclick="setCategory('All',this)">All</button><button data-cat="Momo" onclick="setCategory('Momo',this)">Momo</button><button data-cat="Fast Food" onclick="setCategory('Fast Food',this)">Fast Food</button><button data-cat="Meals" onclick="setCategory('Meals',this)">Meals</button><button data-cat="Snacks" onclick="setCategory('Snacks',this)">Snacks</button></div><main class="menu" id="menu"></main>
+</section>
+<section class="app-page" id="page-cart">
+ <h1 class="page-heading" id="cartTitle">Your Cart</h1><section class="cart-panel" id="my-cart"><div id="cartItems" class="muted">Your cart is waiting for something delicious.</div><div class="cart-total"><span id="totalLabel">Total</span><strong id="total">Rs. 0</strong></div></section>
+ <section class="checkout-panel"><h2 class="panel-title" id="checkoutTitle">Delivery Details</h2><p class="muted" id="checkoutSub">Where should we bring your order?</p><input class="field" id="customer" placeholder="Full name"><input class="field" id="phone" type="tel" placeholder="Nepal mobile number (98XXXXXXXX)"><input class="field" id="address" placeholder="Delivery address"><input class="field" id="landmark" placeholder="Nearby landmark (optional)"><button class="primary" onclick="checkout()" id="placeBtn">CONTINUE TO ORDER</button><div class="notice" id="orderNotice">Order submission will be connected to the live database in the next step.</div></section>
+</section>
+<section class="app-page" id="page-account">
+ <h1 class="page-heading">My Account</h1>
+ <div class="account-card account-welcome"><div class="account-avatar">M</div><div class="account-welcome-text"><div class="eyebrow">WELCOME TO MAIMA EATS</div><h2 id="accountName">Your Food Partner</h2><p id="accountIdentity">Sign in to view your account details.</p></div></div>
+ <div class="account-stats">
+  <div class="account-stat"><span class="stat-icon">✦</span><strong id="orderScore">—</strong><span>Order Score</span></div>
+  <div class="account-stat"><span class="stat-icon">▣</span><strong id="totalOrders">—</strong><span>Total Orders</span></div>
+  <div class="account-stat"><span class="stat-icon">◈</span><strong id="walletBalance">—</strong><span>Wallet Balance</span></div>
+ </div>
+ <div class="account-card premium-card"><div><div class="eyebrow">EXCLUSIVE MEMBERSHIP</div><h2 class="panel-title">MAIMA Premium</h2><p>Enjoy member rewards, special offers and a more delightful food experience.</p><span class="status-pill">NOT SUBSCRIBED</span></div><div class="premium-gem">✧</div><button class="primary" onclick="accountInfo('Premium subscription will be activated after membership plans and payment are connected.')">EXPLORE PREMIUM</button></div>
+ <div class="account-menu-list">
+  <button class="account-link" onclick="accountInfo('Your favourite restaurants will appear here after you save a restaurant.')"><span class="link-symbol">♡</span><span><strong>Favourite Restaurants</strong><small>Your saved places to eat</small></span><b>›</b></button>
+  <button class="account-link" onclick="accountInfo('Your wallet balance and transactions will appear here after the wallet backend is connected.')"><span class="link-symbol">◈</span><span><strong>My Wallet</strong><small>Balance, top-ups and transactions</small></span><b>›</b></button>
+  <button class="account-link" onclick="accountInfo('Your order history will appear here after live order submission is connected.')"><span class="link-symbol">▤</span><span><strong>Order History</strong><small>Past orders and order details</small></span><b>›</b></button>
+  <button class="account-link" onclick="accountInfo('Your order score and reward points will be calculated from verified completed orders.')"><span class="link-symbol">✦</span><span><strong>My Order Score & Rewards</strong><small>Points from completed orders</small></span><b>›</b></button>
+ </div>
+ <div class="account-card"><h2 class="panel-title">Account & Security</h2><p>Manage your sign-in session and account access.</p><button class="primary" onclick="maimaSignOut()">SIGN OUT</button><div class="notice" id="accountStatus"></div></div>
+ <p class="account-footnote">Account figures and membership status will show verified live information once connected to the MAIMA EATS database. No sample balance or order count is being presented as real.</p>
+</section>
+</div>
+<nav class="bottom-nav"><div class="nav-inner"><button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b><span>HOME</span></button><button data-page="menu" onclick="showPage('menu')"><b>♧</b><span>MENU</span></button><button data-page="cart" onclick="showPage('cart')"><b>♢</b><span>CART</span></button><button data-page="account" onclick="showPage('account')"><b>⌖</b><span>ACCOUNT</span></button></div></nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// MAIMA EATS authentication: uses the existing Supabase project; no database tables are changed.
+const MAIMA_SUPABASE_URL='https://tfifupglhnnjbnqhzvrb.supabase.co';
+const MAIMA_SUPABASE_KEY='sb_publishable_epQ-cTMHi2jilX8XQ3vdmA_v_YxKdg-';
+let maimaSupabase=null, maimaPhoneE164='';
+function authMessage(msg){document.getElementById('authStatus').textContent=msg;}
+function setAuthBusy(busy){document.getElementById('sendOtpBtn').disabled=busy;document.getElementById('verifyOtpBtn').disabled=busy;document.getElementById('googleBtn').disabled=busy;}
+function showAuthGate(show){document.getElementById('authGate').style.display=show?'flex':'none';}
+function updateAccountIdentity(session){const el=document.getElementById('accountIdentity');if(el&&session)el.textContent=session.user.phone||session.user.email||'Signed in MAIMA EATS customer';const nm=document.getElementById('accountName');if(nm&&session)nm.textContent=session.user.user_metadata?.full_name||'Welcome back';}
+function accountInfo(message){let el=document.getElementById('accountInfoNotice');if(!el){el=document.createElement('div');el.id='accountInfoNotice';el.className='account-notice';document.querySelector('#page-account .account-menu-list').insertAdjacentElement('afterend',el);}el.textContent=message;}
+async function sendMaimaOtp(){
+ const raw=document.getElementById('authPhone').value.replace(/\D/g,'');
+ if(!/^9[78]\d{8}$/.test(raw)){authMessage('कृपया 98XXXXXXXX वा 97XXXXXXXX ढाँचाको १० अङ्कको नेपाल नम्बर राख्नुहोस्।');return;}
+ if(!maimaSupabase){authMessage('Supabase library load भएन। Internet जाँचेर पेज Refresh गर्नुहोस्।');return;}
+ maimaPhoneE164='+977'+raw;setAuthBusy(true);authMessage('OTP पठाउँदैछ…');
+ try{const {error}=await maimaSupabase.auth.signInWithOtp({phone:maimaPhoneE164});if(error)throw error;
+ document.getElementById('authOtp').style.display='block';document.getElementById('verifyOtpBtn').style.display='block';authMessage('OTP पठाउने अनुरोध सफल भयो। SMS मा आएको ६ अङ्कको OTP राख्नुहोस्।');
+ }catch(e){authMessage('OTP पठाउन सकिएन: '+(e.message||'Unknown error')+'\nSupabase मा Phone Auth र SMS provider enable भएको छ कि जाँच्नुहोस्।');}
+ finally{setAuthBusy(false);}
+}
+async function verifyMaimaOtp(){
+ const token=document.getElementById('authOtp').value.trim();if(!/^\d{6}$/.test(token)){authMessage('६ अङ्कको OTP राख्नुहोस्।');return;}
+ setAuthBusy(true);authMessage('OTP जाँच हुँदैछ…');
+ try{const {data,error}=await maimaSupabase.auth.verifyOtp({phone:maimaPhoneE164,token,type:'sms'});if(error)throw error;
+ if(data.session){showAuthGate(false);authMessage('');}else{authMessage('Login session प्राप्त भएन। फेरि प्रयास गर्नुहोस्।');}
+ }catch(e){authMessage('OTP verify भएन: '+(e.message||'Unknown error'));}finally{setAuthBusy(false);}
+}
+async function maimaGoogleLogin(){
+ if(!maimaSupabase){authMessage('Supabase library load भएन।');return;}setAuthBusy(true);authMessage('Google sign-in खोल्दैछ…');
+ try{const {error}=await maimaSupabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});if(error)throw error;}
+ catch(e){authMessage('Google login सुरु भएन: '+(e.message||'Unknown error')+'\nSupabase Authentication मा Google provider enable र redirect URL configure गर्नुहोस्.');setAuthBusy(false);}
+}
+(async function initMaimaAuth(){
+ try{if(!window.supabase?.createClient){authMessage('Login सेवा load भएन। Internet जाँचेर Refresh गर्नुहोस्।');return;}
+ maimaSupabase=window.supabase.createClient(MAIMA_SUPABASE_URL,MAIMA_SUPABASE_KEY);
+ const {data:{session}}=await maimaSupabase.auth.getSession();showAuthGate(!session);updateAccountIdentity(session);
+ maimaSupabase.auth.onAuthStateChange((_event,newSession)=>{showAuthGate(!newSession);updateAccountIdentity(newSession);});
+ }catch(e){showAuthGate(true);authMessage('Login सुरु गर्न समस्या भयो: '+(e.message||'Unknown error'));}
+})();
+</script>
+
+<script>
+// Live customer menu: reads only available items from the existing Supabase menu_items table.
+const MAIMA_RESTAURANT_ID='b98840e4-38bc-4f6c-9648-1e4b282910c7';
+let foods=[], cart=[], category='All', nepali=false;
+let menuLoadMessage='Loading the restaurant menu…';
+function showPage(page){document.querySelectorAll('.app-page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');document.querySelectorAll('.nav-inner button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));window.scrollTo({top:0,behavior:'smooth'});if(page==='home')renderHomePicks();}
+function foodCard(f,compact=false){const safeName=String(f.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));const img=f.img?`<img src="${f.img}" alt="${safeName}" loading="lazy" onerror="this.style.display='none'">`:'';return `<article class="food"><div class="food-photo">${img}</div><div class="food-info"><h3>${safeName}</h3>${compact?'':`<p>${String(f.desc||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</p>`}<div class="food-bottom"><span class="price">Rs. ${Number(f.price).toFixed(0)}</span><button class="add" onclick="addCart('${String(f.id)}')">+ Add</button></div></div></article>`;}
+function renderHomePicks(){const el=document.getElementById('homePicks');if(!el)return;el.innerHTML=foods.length?foods.slice(0,4).map(f=>foodCard(f,true)).join(''):`<p class="empty">${menuLoadMessage}</p>`;}
+async function loadMaimaMenu(){const el=document.getElementById('menu');try{if(!maimaSupabase){menuLoadMessage='Menu service is not connected. Please refresh the app.';renderFoods();renderHomePicks();return;}const {data,error}=await maimaSupabase.from('menu_items').select('id,restaurant_id,name,description,category,price,image_url,is_available,is_vegetarian,preparation_time_minutes').eq('restaurant_id',MAIMA_RESTAURANT_ID).eq('is_available',true).order('name');if(error)throw error;foods=(data||[]).map(x=>({id:x.id,restaurant_id:x.restaurant_id,name:x.name,price:Number(x.price),cat:x.category||'Other',desc:x.description||'',img:x.image_url||'',emoji:x.is_vegetarian?'🥬':'🍽️'}));menuLoadMessage=foods.length?'':'No dishes are available yet. The restaurant will add its menu soon.';}catch(e){menuLoadMessage='Could not load the live menu: '+(e.message||'Please refresh and try again.');}renderFoods();renderHomePicks();}
+async function maimaSignOut(){if(!maimaSupabase)return;const {error}=await maimaSupabase.auth.signOut();if(error){document.getElementById('accountStatus').textContent=error.message;return;}showAuthGate(true);}
+function setCategory(cat,btn){category=cat;document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderFoods();}
+function renderFoods(){const q=(document.getElementById('search')?.value||'').toLowerCase().trim();const list=foods.filter(f=>(category==='All'||f.cat===category)&&f.name.toLowerCase().includes(q));document.getElementById('menuCount').textContent=foods.length?list.length+' AVAILABLE DISHES':'LIVE RESTAURANT MENU';document.getElementById('menu').innerHTML=list.length?list.map(f=>foodCard(f)).join(''):`<p class="empty">${foods.length?'No matching dishes found. Try another search.':menuLoadMessage}</p>`;}
+function addCart(id){const f=foods.find(x=>x.id===id);if(!f)return;const item=cart.find(x=>x.id===id);if(item)item.qty++;else cart.push({...f,qty:1});renderCart();}
+function changeQty(id,n){const item=cart.find(x=>x.id===id);if(!item)return;item.qty+=n;if(item.qty<=0)cart=cart.filter(x=>x.id!==id);renderCart();}
+function renderCart(){const el=document.getElementById('cartItems');el.innerHTML=cart.length?cart.map(f=>`<div class="cart-row"><span>${f.emoji} ${f.name}<br><small style="color:#b7b7a8">Rs. ${f.price} each</small></span><span class="qty"><button onclick="changeQty('${f.id}',-1)">−</button>${f.qty}<button onclick="changeQty('${f.id}',1)">+</button></span></div>`).join(''):'Your cart is waiting for something delicious.';const sum=cart.reduce((s,f)=>s+f.price*f.qty,0);document.getElementById('total').textContent='Rs. '+sum.toFixed(0);}
+function checkout(){if(!cart.length){alert('Please add a dish to your cart first.');return}const name=document.getElementById('customer').value.trim(),phone=document.getElementById('phone').value.trim(),address=document.getElementById('address').value.trim();if(!name||!phone||!address){alert('Please enter your name, phone number and delivery address.');return}if(!/^9[78]\d{8}$/.test(phone)){alert('Please enter a valid 10-digit Nepal mobile number.');return}alert('Your menu and cart are live. Order submission is the next integration step; no order has been placed.');}
+function toggleLang(){nepali=!nepali;document.getElementById('langBtn').textContent=nepali?'English':'नेपाली';document.getElementById('heroTitle').innerHTML=nepali?'स्वादको नयाँ<br><em>अनुभव लिनुहोस्।</em>':'Discover the art<br>of <em>good food.</em>';document.getElementById('heroText').textContent=nepali?'तपाईंका मनपर्ने परिकार, ताजा र स्वादिष्ट रूपमा तपाईंको ढोकासम्म।':'Beautifully prepared favourites, delivered fresh to your doorstep. A little luxury in every bite.';document.getElementById('menuTitle').textContent=nepali?'हाम्रो मेनु':'Our Menu';document.getElementById('cartTitle').textContent=nepali?'तपाईंको छनोट':'Your Selection';document.getElementById('checkoutTitle').textContent=nepali?'डेलिभरी विवरण':'Delivery Details';document.getElementById('checkoutSub').textContent=nepali?'अर्डर कहाँ पुर्‍याउने?':'Where should we bring your order?';document.getElementById('placeBtn').textContent=nepali?'अर्डर अगाडि बढाउनुहोस्':'CONTINUE TO ORDER';}
+renderFoods();renderCart();renderHomePicks();
+if(maimaSupabase){loadMaimaMenu();}else{const waitForClient=setInterval(()=>{if(maimaSupabase){clearInterval(waitForClient);loadMaimaMenu();}},250);setTimeout(()=>clearInterval(waitForClient),10000);}
+</script>
+</body></html>

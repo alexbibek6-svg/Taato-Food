@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAIMA EATS — Owner Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--g:#123b2b;--g2:#20583f;--gold:#d7ad52;--bg:#f3f6f2;--ink:#203229}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
+header{background:var(--g);color:#fff;padding:20px;border-bottom:4px solid var(--gold)}header b{font-size:23px}header small{display:block;color:#e7cc8e;margin-top:4px}
+main{max-width:850px;margin:auto;padding:16px}.card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 10px #123b2b0c}
+h2{font-size:19px;margin:5px 0 14px}h3{font-size:16px;margin:5px 0 12px}
+label{display:block;font-size:12px;font-weight:bold;margin:12px 0 5px}input,select{width:100%;padding:12px;border:1px solid #d4ded5;border-radius:9px;font-size:15px}
+button{border:0;border-radius:9px;padding:11px 14px;background:var(--g2);color:white;font-weight:bold;margin:8px 6px 0 0}button.gold{background:var(--gold);color:#263326}
+.muted{color:#718078;font-size:12px;line-height:1.5}.status{padding:10px;border-radius:9px;background:#edf4ee;font-size:13px;margin:10px 0}.bad{background:#fff0ed;color:#9a3525}.good{color:#17633a}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.order{border:1px solid #e5ebe5;border-radius:10px;padding:12px;margin:9px 0}.order strong{display:block;margin-bottom:5px}.hidden{display:none}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><b>MAIMA EATS</b><small>Your Food Partner · Restaurant Owner</small></header>
+<main>
+<section id="login" class="card">
+<h2>Owner Login</h2>
+<p class="muted">Use the phone number registered with your MAIMA EATS owner account. Supabase phone OTP must be enabled for this login method.</p>
+<label>Phone number (with country code)</label><input id="phone" placeholder="+97798XXXXXXXX" autocomplete="tel">
+<button onclick="sendOtp()">Send OTP</button>
+<div id="otpArea" class="hidden"><label>Enter OTP</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code"><button onclick="verifyOtp()">Verify & Login</button></div>
+<div id="loginMsg" class="status">Not connected yet.</div>
+</section>
+<section id="dashboard" class="hidden">
+<div class="card top"><div><h2 id="restaurantName">Restaurant Dashboard</h2><div id="restaurantAddress" class="muted"></div></div><button class="gold" onclick="logout()">Logout</button></div>
+<div class="card"><h3>Orders</h3><div id="ordersMsg" class="muted">Loading orders…</div><div id="orders"></div></div>
+<div class="card"><h3>Menu Items</h3><div id="menuMsg" class="muted">Loading menu…</div><div id="menu"></div></div>
+</section>
+<div class="card muted"><b>Security note:</b> This page uses the public publishable key only. Owner access is checked through your signed-in Supabase account and the existing restaurant_users mapping. No secret/service_role key is included.</div>
+</main>
+<script>
+const SUPABASE_URL = "https://tfifupglhnnjbnqhzvrb.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_epQ-cTMHi2jilX8XQ3vdmA_v_YxKdg-";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let restaurantId = null;
+const el = id => document.getElementById(id);
+function msg(id,text,bad=false){el(id).textContent=text;el(id).className='status'+(bad?' bad':'');}
+async function sendOtp(){
+ const phone=el('phone').value.trim();
+ if(!phone){msg('loginMsg','Enter your phone number, including country code.',true);return;}
+ msg('loginMsg','Sending OTP…');
+ const {error}=await sb.auth.signInWithOtp({phone});
+ if(error){msg('loginMsg',error.message,true);return;}
+ el('otpArea').classList.remove('hidden');msg('loginMsg','OTP sent. Check your SMS.');
+}
+async function verifyOtp(){
+ const phone=el('phone').value.trim(), token=el('otp').value.trim();
+ const {data,error}=await sb.auth.verifyOtp({phone,token,type:'sms'});
+ if(error){msg('loginMsg',error.message,true);return;}
+ await loadOwner(data.user);
+}
+async function loadOwner(user){
+ if(!user){msg('loginMsg','Please login first.',true);return;}
+ msg('loginMsg','Checking restaurant owner access…');
+ const {data:link,error}=await sb.from('restaurant_users').select('restaurant_id').eq('user_id',user.id).limit(1).maybeSingle();
+ if(error){msg('loginMsg','Owner access check failed: '+error.message,true);return;}
+ if(!link){msg('loginMsg','This account is not linked to a restaurant owner profile. Ask MAIMA EATS Admin to link your account.',true);return;}
+ restaurantId=link.restaurant_id;
+ const {data:restaurant,error:re}=await sb.from('restaurants').select('id,name,address').eq('id',restaurantId).maybeSingle();
+ if(re||!restaurant){msg('loginMsg','Restaurant profile could not be loaded: '+(re?.message||'No restaurant found'),true);return;}
+ el('restaurantName').textContent=restaurant.name||'Restaurant Dashboard';
+ el('restaurantAddress').textContent=restaurant.address||'';
+ el('login').classList.add('hidden');el('dashboard').classList.remove('hidden');
+ await Promise.all([loadOrders(),loadMenu()]);
+}
+async function loadOrders(){
+ el('ordersMsg').textContent='Loading orders…';
+ const {data,error}=await sb.from('orders').select('id,customer_name,phone,address,items,total,status,payment_method,payment_status,created_at').eq('restaurant_id',restaurantId).order('created_at',{ascending:false}).limit(50);
+ if(error){el('ordersMsg').textContent='Could not load orders: '+error.message;return;}
+ el('ordersMsg').textContent=data.length?`${data.length} recent order(s)`:'No orders found.';
+ el('orders').innerHTML='';
+ data.forEach(o=>{
+  const div=document.createElement('div');div.className='order';
+  const title=document.createElement('strong');title.textContent=`Order ${o.id.slice(0,8)} · ${o.status}`;
+  const info=document.createElement('div');info.className='muted';info.textContent=`${o.customer_name||'Customer'} · NPR ${o.total} · ${o.payment_method||'Payment not set'} (${o.payment_status||'unknown'})`;
+  const details=document.createElement('div');details.className='muted';details.textContent=typeof o.items==='string'?o.items:JSON.stringify(o.items);
+  div.append(title,info,details);
+  if(['pending','accepted','preparing'].includes(o.status)){
+   const sel=document.createElement('select');
+   const options=o.status==='pending'?['accepted','rejected']:o.status==='accepted'?['preparing']:['ready_for_pickup'];
+   options.forEach(v=>{const op=document.createElement('option');op.value=v;op.textContent=v.replaceAll('_',' ');sel.append(op);});
+   const btn=document.createElement('button');btn.textContent='Update status';btn.onclick=()=>updateOrder(o.id,sel.value,btn);
+   div.append(sel,btn);
+  }
+  el('orders').append(div);
+ });
+}
+async function updateOrder(id,status,button){
+ button.disabled=true;button.textContent='Updating…';
+ const {error}=await sb.rpc('maima_owner_update_order_status',{p_order_id:id,p_new_status:status});
+ if(error){alert('Update failed: '+error.message);button.disabled=false;button.textContent='Update status';return;}
+ await loadOrders();
+}
+async function loadMenu(){
+ const {data,error}=await sb.from('menu_items').select('id,name,category,price,discount_percent,is_available').eq('restaurant_id',restaurantId).order('name');
+ if(error){el('menuMsg').textContent='Could not load menu: '+error.message;return;}
+ el('menuMsg').textContent=data.length?`${data.length} menu item(s)`:'No menu items found.';
+ el('menu').innerHTML='';
+ data.forEach(m=>{const d=document.createElement('div');d.className='order';d.textContent=`${m.name} · NPR ${m.price} · ${m.discount_percent||0}% discount · ${m.is_available?'Available':'Unavailable'}`;el('menu').append(d);});
+}
+async function logout(){await sb.auth.signOut();restaurantId=null;el('dashboard').classList.add('hidden');el('login').classList.remove('hidden');msg('loginMsg','Logged out.');}
+(async()=>{const {data:{session}}=await sb.auth.getSession();if(session?.user)await loadOwner(session.user);})();
+</script></body></html>

@@ -29,6 +29,7 @@ button{border:0;border-radius:9px;padding:11px 14px;background:var(--g2);color:w
 </section>
 <section id="dashboard" class="hidden">
 <div class="card top"><div><h2 id="restaurantName">Restaurant Dashboard</h2><div id="restaurantAddress" class="muted"></div></div><button class="gold" onclick="logout()">Logout</button></div>
+<div class="card"><h3>Order Ring Alert</h3><div id="soundMsg" class="status">Sound is not enabled yet. Tap Enable Ring Alert once on this phone.</div><button id="enableSoundBtn" class="gold" onclick="enableOrderSound()">Enable Ring Alert</button><button id="stopSoundBtn" onclick="stopOrderSound()" disabled>Stop Ring</button><div class="muted">Keep this dashboard open. New pending orders are checked automatically every 8 seconds.</div></div>
 <div class="card"><h3>Orders</h3><div id="ordersMsg" class="muted">Loading orders…</div><div id="orders"></div></div>
 <div class="card"><h3>Menu Items</h3><div id="menuMsg" class="muted">Loading menu…</div><div id="menu"></div></div>
 </section>
@@ -39,6 +40,13 @@ const SUPABASE_URL = "https://tfifupglhnnjbnqhzvrb.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_epQ-cTMHi2jilX8XQ3vdmA_v_YxKdg-";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let restaurantId = null;
+let soundEnabled = false;
+let audioContext = null;
+let ringTimer = null;
+let seenOrderIds = new Set();
+let alertOrderIds = new Set();
+let firstOrderLoad = true;
+let pollTimer = null;
 const el = id => document.getElementById(id);
 function msg(id,text,bad=false){el(id).textContent=text;el(id).className='status'+(bad?' bad':'');}
 async function sendOtp(){
@@ -68,11 +76,16 @@ async function loadOwner(user){
  el('restaurantAddress').textContent=restaurant.address||'';
  el('login').classList.add('hidden');el('dashboard').classList.remove('hidden');
  await Promise.all([loadOrders(),loadMenu()]);
+ startOrderPolling();
 }
-async function loadOrders(){
- el('ordersMsg').textContent='Loading orders…';
+async function loadOrders(isPoll=false){
+ if(!isPoll) el('ordersMsg').textContent='Loading orders…';
  const {data,error}=await sb.from('orders').select('id,customer_name,phone,address,items,total,status,payment_method,payment_status,created_at').eq('restaurant_id',restaurantId).order('created_at',{ascending:false}).limit(50);
- if(error){el('ordersMsg').textContent='Could not load orders: '+error.message;return;}
+ if(error){if(!isPoll)el('ordersMsg').textContent='Could not load orders: '+error.message;return;}
+ if(firstOrderLoad){data.forEach(o=>seenOrderIds.add(o.id));firstOrderLoad=false;}
+ else { data.forEach(o=>{ if(!seenOrderIds.has(o.id)){seenOrderIds.add(o.id);if(o.status==='pending'){alertOrderIds.add(o.id);startRinging();showOrderNotification(o);} } }); }
+ data.forEach(o=>{if(o.status!=='pending')alertOrderIds.delete(o.id);});
+ if(!alertOrderIds.size)stopOrderSound(false);
  el('ordersMsg').textContent=data.length?`${data.length} recent order(s)`:'No orders found.';
  el('orders').innerHTML='';
  data.forEach(o=>{
@@ -95,6 +108,7 @@ async function updateOrder(id,status,button){
  button.disabled=true;button.textContent='Updating…';
  const {error}=await sb.rpc('maima_owner_update_order_status',{p_order_id:id,p_new_status:status});
  if(error){alert('Update failed: '+error.message);button.disabled=false;button.textContent='Update status';return;}
+ alertOrderIds.delete(id);if(!alertOrderIds.size)stopOrderSound(false);
  await loadOrders();
 }
 async function loadMenu(){
@@ -104,6 +118,51 @@ async function loadMenu(){
  el('menu').innerHTML='';
  data.forEach(m=>{const d=document.createElement('div');d.className='order';d.textContent=`${m.name} · NPR ${m.price} · ${m.discount_percent||0}% discount · ${m.is_available?'Available':'Unavailable'}`;el('menu').append(d);});
 }
-async function logout(){await sb.auth.signOut();restaurantId=null;el('dashboard').classList.add('hidden');el('login').classList.remove('hidden');msg('loginMsg','Logged out.');}
+function enableOrderSound(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC){el('soundMsg').textContent='This browser does not support audio alerts.';return;}
+  audioContext=audioContext||new AC();
+  audioContext.resume();soundEnabled=true;
+  el('soundMsg').textContent='Ring alert enabled. Keep phone media volume high and this dashboard open.';
+  el('enableSoundBtn').textContent='Sound Enabled';el('enableSoundBtn').disabled=true;
+  if(alertOrderIds.size)startRinging();
+ }catch(e){el('soundMsg').textContent='Could not enable sound: '+e.message;}
+}
+function playRingBurst(){
+ if(!soundEnabled||!audioContext)return;
+ const now=audioContext.currentTime;
+ [0,0.28,0.56].forEach((offset,i)=>{
+  const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+  osc.type='sawtooth';osc.frequency.value=i===1?1046:880;
+  gain.gain.setValueAtTime(0.0001,now+offset);
+  gain.gain.exponentialRampToValueAtTime(0.22,now+offset+0.025);
+  gain.gain.exponentialRampToValueAtTime(0.0001,now+offset+0.19);
+  osc.connect(gain);gain.connect(audioContext.destination);
+  osc.start(now+offset);osc.stop(now+offset+0.21);
+ });
+}
+function startRinging(){
+ if(!soundEnabled||ringTimer||!alertOrderIds.size)return;
+ playRingBurst();ringTimer=window.setInterval(()=>{if(alertOrderIds.size)playRingBurst();else stopOrderSound(false);},1500);
+ el('stopSoundBtn').disabled=false;
+ el('soundMsg').textContent='NEW ORDER! Ringing until you stop it or update the order.';
+}
+function stopOrderSound(clearAlerts=true){
+ if(ringTimer){clearInterval(ringTimer);ringTimer=null;}
+ if(clearAlerts)alertOrderIds.clear();
+ el('stopSoundBtn').disabled=true;
+ if(soundEnabled)el('soundMsg').textContent='Ring alert is enabled and waiting for a new order.';
+}
+function showOrderNotification(order){
+ if('Notification' in window && Notification.permission==='granted'){
+  try{new Notification('MAIMA EATS — New Order',{body:`${order.customer_name||'Customer'} · NPR ${order.total}`});}catch(e){}
+ }
+}
+function startOrderPolling(){
+ if(pollTimer)clearInterval(pollTimer);
+ pollTimer=window.setInterval(()=>loadOrders(true),8000);
+}
+async function logout(){stopOrderSound();if(pollTimer)clearInterval(pollTimer);await sb.auth.signOut();restaurantId=null;el('dashboard').classList.add('hidden');el('login').classList.remove('hidden');msg('loginMsg','Logged out.');}
 (async()=>{const {data:{session}}=await sb.auth.getSession();if(session?.user)await loadOwner(session.user);})();
 </script></body></html>

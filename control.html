@@ -1,0 +1,424 @@
+
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101a16">
+<title>MAIMA CONTROL | Super Admin</title>
+<style>
+:root{
+ --bg:#0b1510;--panel:#14221a;--panel2:#1b2c21;
+ --gold:#d8bd78;--cream:#f5efdf;--muted:#aeb9ad;
+ --line:#344638;--red:#b94d47;--green:#397d55;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--cream);
+ font-family:Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:250px;background:#101c15;border-right:1px solid var(--line);
+ padding:20px 13px;position:fixed;inset:0 auto 0 0;overflow:auto}
+.brand{padding:12px 10px 22px;border-bottom:1px solid var(--line)}
+.brand h2{margin:0;color:var(--gold);letter-spacing:2px}
+.brand small{color:var(--muted);letter-spacing:2px}
+.admin-label{font-size:10px;color:var(--gold);margin:22px 10px 9px;
+ letter-spacing:2px}
+.nav button{display:block;width:100%;text-align:left;padding:12px;
+ margin:4px 0;border:0;border-radius:9px;background:transparent;
+ color:var(--muted)}
+.nav button:hover,.nav button.active{background:var(--panel2);color:var(--gold)}
+.main{margin-left:250px;width:calc(100% - 250px);padding:25px}
+.top{display:flex;justify-content:space-between;align-items:center;
+ gap:12px;border-bottom:1px solid var(--line);padding-bottom:18px}
+.top h1{font-size:23px;font-weight:500;margin:0;color:var(--gold)}
+.status{font-size:11px;color:var(--muted)}
+.page{display:none;padding-top:22px}
+.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.card{background:var(--panel);border:1px solid var(--line);
+ border-radius:13px;padding:17px;margin-bottom:14px}
+.card h3{color:var(--gold);font-size:15px;font-weight:500;margin:0 0 12px}
+.stat{font-size:25px;color:var(--gold);margin:9px 0}
+.muted{color:var(--muted);font-size:12px;line-height:1.6}
+.section-title{font-size:20px;font-weight:500;color:var(--gold);margin:0 0 16px}
+label{display:block;color:var(--muted);font-size:12px;margin:13px 0 6px}
+input,textarea,select{width:100%;padding:12px;border-radius:8px;
+ border:1px solid var(--line);background:#0d1912;color:var(--cream)}
+textarea{min-height:85px;resize:vertical}
+.btn{padding:11px 16px;border:1px solid var(--gold);border-radius:8px;
+ background:var(--gold);color:#172019;font-weight:bold;margin:8px 5px 0 0}
+.btn.secondary{background:transparent;color:var(--gold)}
+.btn.danger{background:var(--red);border-color:var(--red);color:white}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.notice{padding:13px;border:1px solid var(--line);border-radius:9px;
+ color:var(--muted);font-size:12px;line-height:1.6;margin:12px 0}
+.warning{border-color:#8b6940;color:#e6c88f}
+.preview{background:#0d1912;border:1px dashed var(--gold);
+ border-radius:12px;padding:18px;text-align:center;margin-top:12px}
+.preview img{max-width:130px;max-height:130px;object-fit:contain}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line)}
+th{color:var(--gold)}
+.lock{max-width:520px;margin:50px auto;text-align:center}
+.lock h2{color:var(--gold);font-weight:500}
+#loginScreen{position:fixed;inset:0;background:#0b1510;z-index:10;
+ display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{width:100%;max-width:420px;background:var(--panel);
+ border:1px solid var(--line);border-radius:17px;padding:25px}
+.login-card h1{color:var(--gold);font-weight:500}
+.mobile-menu{display:none}
+.footer{padding:25px 0;color:var(--muted);font-size:11px}
+@media(max-width:850px){
+ .sidebar{width:215px}.main{margin-left:215px;width:calc(100% - 215px)}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+ .sidebar{display:none;z-index:5;width:260px}
+ .sidebar.open{display:block}
+ .main{margin-left:0;width:100%;padding:17px}
+ .mobile-menu{display:inline-block}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .top h1{font-size:18px}
+}
+</style>
+</head>
+<body>
+
+<!-- SECURITY NOTE:
+This file is a front-end control-panel foundation.
+Do not put Supabase secret keys or GitHub tokens here.
+Real admin access and data-changing actions must be protected
+by server-side authentication, authorization and database policies.
+-->
+
+<div id="loginScreen">
+ <div class="login-card">
+  <div style="text-align:center;font-size:35px;color:var(--gold)">M</div>
+  <h1 style="text-align:center">MAIMA CONTROL</h1>
+  <p class="muted" style="text-align:center">Private Super Admin Portal</p>
+  <div class="notice warning">
+   यो प्यानल अहिले backend सँग जोडिएको छैन।
+   वास्तविक Admin login जडान नभएसम्म यसलाई सुरक्षित निजी प्रणाली नसम्झनुहोस्।
+  </div>
+  <label>Admin email</label>
+  <input type="email" id="adminEmail" placeholder="Your authorized admin email">
+  <label>Password</label>
+  <input type="password" id="adminPassword" placeholder="Password">
+  <button class="btn" style="width:100%" onclick="showLoginNotice()">
+   CHECK ADMIN CONNECTION
+  </button>
+  <p id="loginMessage" class="muted"></p>
+ </div>
+</div>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+ <div class="brand">
+  <h2>MAIMA CONTROL</h2>
+  <small>SUPER ADMIN SYSTEM</small>
+ </div>
+ <div class="admin-label">MAIN CONTROL</div>
+ <nav class="nav">
+  <button class="active" onclick="openPage('dashboard',this)">▦ Dashboard</button>
+  <button onclick="openPage('branding',this)">✦ App Branding</button>
+  <button onclick="openPage('apps',this)">▣ App Management</button>
+  <button onclick="openPage('restaurants',this)">♧ Restaurants</button>
+  <button onclick="openPage('riders',this)">♙ Riders</button>
+  <button onclick="openPage('customers',this)">♙ Customers</button>
+  <button onclick="openPage('orders',this)">▤ Orders</button>
+  <button onclick="openPage('finance',this)">◈ Finance & Commission</button>
+  <button onclick="openPage('offers',this)">％ Offers & Coupons</button>
+  <button onclick="openPage('support',this)">✉ Support & Complaints</button>
+  <div class="admin-label">SYSTEM SECURITY</div>
+  <button onclick="openPage('security',this)">♧ Security & Access</button>
+  <button onclick="openPage('logs',this)">▤ Activity Logs</button>
+  <button onclick="openPage('settings',this)">⚙ System Settings</button>
+ </nav>
+</aside>
+
+<main class="main">
+ <header class="top">
+  <div style="display:flex;align-items:center;gap:12px">
+   <button class="btn secondary mobile-menu" onclick="toggleSidebar()">☰</button>
+   <div>
+    <h1 id="pageTitle">Dashboard</h1>
+    <div class="status">MAIMA EATS · PRIVATE CONTROL PANEL</div>
+   </div>
+  </div>
+  <span class="status">Backend: Not connected</span>
+ </header>
+
+ <section class="page active" id="dashboard">
+  <h2 class="section-title">System Overview</h2>
+  <div class="notice warning">
+   यो Dashboard को संरचना हो। यहाँ वास्तविक कारोबारको तथ्याङ्क
+   देखाउन Supabase backend जोड्न बाँकी छ।
+  </div>
+  <div class="grid">
+   <div class="card"><div class="muted">Restaurants</div><div class="stat">—</div><div class="muted">Live data pending</div></div>
+   <div class="card"><div class="muted">Riders</div><div class="stat">—</div><div class="muted">Live data pending</div></div>
+   <div class="card"><div class="muted">Customers</div><div class="stat">—</div><div class="muted">Live data pending</div></div>
+   <div class="card"><div class="muted">Orders</div><div class="stat">—</div><div class="muted">Live data pending</div></div>
+  </div>
+  <div class="card">
+   <h3>Super Admin Control</h3>
+   <p class="muted">सबै विभाग एउटै निजी नियन्त्रण प्रणालीमा व्यवस्थापन गर्ने उद्देश्यले तयार गरिएको प्यानल।</p>
+   <p class="muted">अहिले कुनै वास्तविक database record परिवर्तन वा delete हुँदैन।</p>
+  </div>
+  <div class="card">
+   <h3>System Modules</h3>
+   <div class="muted">Branding · Apps · Restaurants · Riders · Customers · Orders · Finance · Security</div>
+  </div>
+ </section>
+
+ <section class="page" id="branding">
+  <h2 class="section-title">App Branding & Identity</h2>
+  <div class="card">
+   <h3>App Name & Tagline</h3>
+   <label>Application name</label>
+   <input id="brandName" value="MAIMA EATS">
+   <label>Tagline</label>
+   <input id="brandTagline" value="Your Food Partner">
+   <label>Primary colour</label>
+   <input id="brandColor" type="color" value="#d8bd78">
+   <label>Secondary / background colour</label>
+   <input id="brandBackground" type="color" value="#0b1510">
+   <button class="btn" onclick="previewBrand()">Preview changes</button>
+   <button class="btn secondary" onclick="resetBrand()">Reset preview</button>
+  </div>
+  <div class="card">
+   <h3>Logo & App Icon</h3>
+   <p class="muted">Logo वा icon image छान्नुहोस्। अहिले preview मात्र हुन्छ।</p>
+   <label>Logo image</label>
+   <input type="file" accept="image/*" onchange="previewImage(event,'logoPreview')">
+   <div class="preview"><img id="logoPreview" alt="Logo preview"><div class="muted">Logo Preview</div></div>
+   <label>App icon image</label>
+   <input type="file" accept="image/*" onchange="previewImage(event,'iconPreview')">
+   <div class="preview"><img id="iconPreview" alt="App icon preview"><div class="muted">App Icon Preview</div></div>
+  </div>
+  <div class="card">
+   <h3>Home Screen / Banner Images</h3>
+   <label>Upload banner image</label>
+   <input type="file" accept="image/*" onchange="previewImage(event,'bannerPreview')">
+   <div class="preview"><img id="bannerPreview" alt="Banner preview"></div>
+   <div class="notice warning">यी image preview मात्र हुन्। वास्तविक एपमा प्रकाशित गर्न सुरक्षित image storage र app deployment जोड्नुपर्छ।</div>
+  </div>
+ </section>
+
+ <section class="page" id="apps">
+  <h2 class="section-title">App Management</h2>
+  <div class="card">
+   <h3>Connected App Structure</h3>
+   <div class="notice">मुख्य एप: Customer, Restaurant Partner र Rider roles एउटै MAIMA EATS app मा।</div>
+   <div class="notice">Super Admin: छुट्टै MAIMA CONTROL private system।</div>
+   <label>Customer app URL</label><input placeholder="Customer app URL">
+   <label>Restaurant app URL</label><input placeholder="Restaurant app URL">
+   <label>Rider app URL</label><input placeholder="Rider app URL">
+   <label>Control panel URL</label><input placeholder="Private control URL">
+  </div>
+  <div class="card">
+   <h3>App Update Management</h3>
+   <label>Version number</label><input placeholder="Example: 1.0.1">
+   <label>Update description</label><textarea placeholder="Describe the update..."></textarea>
+   <label>APK / release link</label><input placeholder="Release link">
+   <button class="btn" onclick="notConnected()">Save update information</button>
+   <p class="muted">यो प्यानलबाट GitHub मा source code वा APK स्वतः प्रकाशित हुँदैन। त्यसका लागि सुरक्षित server-side GitHub integration आवश्यक छ।</p>
+  </div>
+ </section>
+
+ <section class="page" id="restaurants">
+  <h2 class="section-title">Restaurant Management</h2>
+  <div class="card">
+   <h3>Restaurant Control</h3>
+   <p class="muted">रेस्टुरेन्ट स्वीकृति, profile, KYC, menu, food photos, price, open/close status, ratings, earnings र complaints का लागि व्यवस्थापन विभाग।</p>
+   <label>Search restaurant</label><input placeholder="Restaurant name or ID">
+   <div class="notice">Restaurant records जोडिएपछि मात्र वास्तविक सूची र विवरण देखिनेछ।</div>
+   <button class="btn" onclick="notConnected()">Load restaurant records</button>
+  </div>
+  <div class="card">
+   <h3>Restaurant Profile Editor</h3>
+   <label>Restaurant name</label><input placeholder="Restaurant name">
+   <label>Address</label><textarea placeholder="Full address"></textarea>
+   <label>Contact number</label><input placeholder="Phone number">
+   <label>Restaurant status</label>
+   <select><option>Pending approval</option><option>Approved</option><option>Suspended</option><option>Closed</option></select>
+   <button class="btn" onclick="notConnected()">Save restaurant changes</button>
+  </div>
+ </section>
+
+ <section class="page" id="riders">
+  <h2 class="section-title">Rider Management</h2>
+  <div class="card">
+   <h3>Rider Monitoring</h3>
+   <p class="muted">Rider profile, KYC, availability, assigned deliveries, successful deliveries, location permission, earnings, bonus र complaints।</p>
+   <label>Search rider</label><input placeholder="Rider name, phone or ID">
+   <button class="btn" onclick="notConnected()">Load rider records</button>
+  </div>
+  <div class="card">
+   <h3>Rider Bonus Rules</h3>
+   <p class="muted">हालको स्वीकृत bonus rule database सँग verify गरेर मात्र यहाँ लागू गरिनेछ।</p>
+   <div class="notice warning">Bonus amount वा eligibility यहाँबाट अहिले परिवर्तन हुँदैन।</div>
+  </div>
+ </section>
+
+ <section class="page" id="customers">
+  <h2 class="section-title">Customer Management</h2>
+  <div class="card">
+   <h3>Customer Profiles</h3>
+   <p class="muted">Customer contact, saved addresses, order history, payments, favourites, reviews, complaints र account status।</p>
+   <label>Search customer</label><input placeholder="Customer name, phone or ID">
+   <button class="btn" onclick="notConnected()">Load customer records</button>
+  </div>
+ </section>
+
+ <section class="page" id="orders">
+  <h2 class="section-title">Order Monitoring</h2>
+  <div class="card">
+   <h3>All Orders</h3>
+   <p class="muted">New, accepted, preparing, ready, picked up, delivered, cancelled र refunded orders को निगरानी।</p>
+   <label>Order ID</label><input placeholder="Search order ID">
+   <label>Order status</label>
+   <select><option>All statuses</option><option>New</option><option>Accepted</option><option>Preparing</option><option>Ready</option><option>Picked up</option><option>Delivered</option><option>Cancelled</option></select>
+   <button class="btn" onclick="notConnected()">Load order records</button>
+   <div class="notice">Super Admin monitoring role हो। सामान्य restaurant order accept/reject गर्ने काम restaurant owner कै हुनेछ।</div>
+  </div>
+ </section>
+
+ <section class="page" id="finance">
+  <h2 class="section-title">Finance & Commission</h2>
+  <div class="grid">
+   <div class="card"><div class="muted">MAIMA commission</div><div class="stat">15%</div></div>
+   <div class="card"><div class="muted">Restaurant share</div><div class="stat">85%</div></div>
+   <div class="card"><div class="muted">Rider delivery fee</div><div class="stat">100%</div></div>
+  </div>
+  <div class="card">
+   <h3>Settlement Monitoring</h3>
+   <p class="muted">Online payment, COD deposits, restaurant payouts, MAIMA commission, rider delivery fees र reconciliation।</p>
+   <div class="notice warning">वास्तविक रकम वा payout सञ्चालन गर्न payment gateway र सुरक्षित backend आवश्यक छ।</div>
+   <button class="btn" onclick="notConnected()">Load settlement records</button>
+  </div>
+ </section>
+
+ <section class="page" id="offers">
+  <h2 class="section-title">Offers & Coupons</h2>
+  <div class="card">
+   <h3>Create Offer</h3>
+   <label>Offer name</label><input placeholder="Offer title">
+   <label>Coupon code</label><input placeholder="Example: MAIMA10">
+   <label>Discount percentage</label><input type="number" min="0" max="100" placeholder="10">
+   <label>Valid until</label><input type="date">
+   <button class="btn" onclick="notConnected()">Create offer</button>
+  </div>
+ </section>
+
+ <section class="page" id="support">
+  <h2 class="section-title">Support & Complaints</h2>
+  <div class="card">
+   <h3>Support Centre</h3>
+   <p class="muted">Customer, restaurant र rider का गुनासा, support messages, dispute र resolution tracking।</p>
+   <button class="btn" onclick="notConnected()">Load support tickets</button>
+  </div>
+ </section>
+
+ <section class="page" id="security">
+  <h2 class="section-title">Security & Access Control</h2>
+  <div class="card">
+   <h3>Super Admin Security</h3>
+   <div class="notice warning">यो HTML मा login screen देखिए पनि वास्तविक authentication वा admin authorization लागू भएको छैन।</div>
+   <ul class="muted">
+    <li>Supabase Auth बाट वास्तविक Super Admin login</li>
+    <li>Database मा server-side role verification</li>
+    <li>RLS policies बाट table र record access नियन्त्रण</li>
+    <li>Admin actions को audit logging</li>
+    <li>GitHub token र secret key server-side मात्र</li>
+    <li>Unauthorized access रोक्ने र session सुरक्षा</li>
+   </ul>
+  </div>
+ </section>
+
+ <section class="page" id="logs">
+  <h2 class="section-title">Activity Logs</h2>
+  <div class="card">
+   <h3>Admin Activity History</h3>
+   <p class="muted">कसले, कहिले, कुन record वा setting मा के परिवर्तन गर्‍यो भन्ने audit history।</p>
+   <button class="btn" onclick="notConnected()">Load audit logs</button>
+  </div>
+ </section>
+
+ <section class="page" id="settings">
+  <h2 class="section-title">System Settings</h2>
+  <div class="card">
+   <h3>General Configuration</h3>
+   <label>App display name</label><input value="MAIMA EATS">
+   <label>Default language</label><select><option>Nepali + English</option><option>Nepali</option><option>English</option></select>
+   <label>Currency</label><input value="NPR">
+   <label>Country</label><input value="Nepal">
+   <div class="notice">यो हालको UI configuration हो। वास्तविक system settings backend मा सुरक्षित रूपमा राख्नुपर्छ।</div>
+   <button class="btn" onclick="notConnected()">Save system settings</button>
+  </div>
+ </section>
+
+ <footer class="footer">MAIMA CONTROL · PRIVATE SUPER ADMIN SYSTEM · YOUR FOOD PARTNER</footer>
+</main>
+</div>
+
+<script>
+const titles={
+ dashboard:"Dashboard",branding:"App Branding",apps:"App Management",
+ restaurants:"Restaurants",riders:"Riders",customers:"Customers",
+ orders:"Orders",finance:"Finance & Commission",offers:"Offers & Coupons",
+ support:"Support & Complaints",security:"Security & Access",
+ logs:"Activity Logs",settings:"System Settings"
+};
+
+function openPage(id,button){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+ document.getElementById("pageTitle").textContent=titles[id]||id;
+ document.getElementById("sidebar").classList.remove("open");
+ window.scrollTo(0,0);
+}
+function toggleSidebar(){
+ document.getElementById("sidebar").classList.toggle("open");
+}
+function showLoginNotice(){
+ document.getElementById("loginMessage").textContent=
+ "अहिले वास्तविक Admin authentication जडान गरिएको छैन। Backend security setup पछि मात्र login सक्रिय हुनेछ।";
+}
+function notConnected(){
+ alert("यो सुविधा देखिने संरचनाका रूपमा तयार छ। वास्तविक काम गर्न सुरक्षित backend integration आवश्यक छ।");
+}
+function previewImage(event,id){
+ const file=event.target.files&&event.target.files[0];
+ if(!file)return;
+ if(!file.type.startsWith("image/")){alert("कृपया image file छान्नुहोस्।");return;}
+ const reader=new FileReader();
+ reader.onload=()=>document.getElementById(id).src=reader.result;
+ reader.readAsDataURL(file);
+}
+function previewBrand(){
+ const name=document.getElementById("brandName").value.trim();
+ const tagline=document.getElementById("brandTagline").value.trim();
+ const color=document.getElementById("brandColor").value;
+ const bg=document.getElementById("brandBackground").value;
+ document.documentElement.style.setProperty("--gold",color);
+ document.documentElement.style.setProperty("--bg",bg);
+ alert("Preview मात्र परिवर्तन भयो: "+name+" · "+tagline+
+ "\nयो परिवर्तन Customer App मा प्रकाशित भएको छैन।");
+}
+function resetBrand(){
+ document.getElementById("brandName").value="MAIMA EATS";
+ document.getElementById("brandTagline").value="Your Food Partner";
+ document.getElementById("brandColor").value="#d8bd78";
+ document.getElementById("brandBackground").value="#0b1510";
+ document.documentElement.style.setProperty("--gold","#d8bd78");
+ document.documentElement.style.setProperty("--bg","#0b1510");
+}
+</script>
+</body>
+</html>

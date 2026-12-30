@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09291f">
+<title>MAIMA EATS | Rider Partner Registration</title>
+<style>
+:root{--bg:#071b15;--panel:#0d2c21;--panel2:#123a2b;--gold:#d9b96f;--gold2:#f2dfa9;--ink:#f7f4e9;--muted:#b9c7bd;--line:#315444;--bad:#ffb5a9;--good:#a8e0bb}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% -15%,#1d4b36 0,#0b281e 38%,var(--bg) 75%)}
+.wrap{width:min(1050px,100%);margin:auto;padding:20px 16px 52px}.head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 20px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px}.logo{height:45px;width:45px;border:1px solid var(--gold);border-radius:14px;display:grid;place-items:center;color:var(--gold2);font-size:24px;font-weight:900;box-shadow:0 0 25px #d9b96f22}.brand b{display:block;letter-spacing:.14em;color:var(--gold2);font-size:17px}.brand small{color:var(--muted);letter-spacing:.06em}.tag{border:1px solid #816b3f;color:var(--gold2);padding:6px 11px;border-radius:99px;font-size:11px;letter-spacing:.08em}
+h1{font-size:clamp(27px,5vw,43px);line-height:1.12;letter-spacing:-.035em;color:var(--gold2);margin:28px 0 8px}.sub{color:var(--muted);max-width:720px;margin:0 0 22px}.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}.panel{background:linear-gradient(145deg,#123629ed,#0a241bed);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 18px 50px #0004}.panel h2{font-size:18px;color:var(--gold2);margin:0 0 13px}
+label{display:block;color:#e1e7dd;font-size:13px;margin:13px 0 6px}input,select{width:100%;padding:12px 13px;border-radius:11px;border:1px solid #496555;background:#061b14;color:var(--ink);font:inherit;min-width:0}input:focus,select:focus{outline:2px solid #d9b96f66;border-color:var(--gold)}input[type=file]{padding:9px}input::file-selector-button{border:0;border-radius:7px;padding:7px 9px;margin-right:10px;background:#d9b96f;color:#10271d;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{border:0;border-radius:12px;background:linear-gradient(135deg,#b9944d,#f0d997);color:#12271c;padding:12px 17px;font-weight:850;font-size:14px;cursor:pointer;transition:transform .16s,filter .16s}.btn:hover{transform:translateY(-1px);filter:brightness(1.06)}.btn:disabled{opacity:.55;cursor:wait;transform:none}.btn.secondary{background:#173d2e;border:1px solid #806d45;color:var(--gold2)}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.status{margin-top:14px;padding:12px;border-radius:11px;border:1px solid var(--line);background:#061b14;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}.status.good{color:var(--good);border-color:#39714e}.status.bad{color:var(--bad);border-color:#7a413a}.small{font-size:12px;color:var(--muted)}.rule{display:flex;gap:11px;padding:13px 0;border-bottom:1px solid #29483a}.rule:last-child{border:0}.symbol{color:var(--gold);font-size:20px}.rule b{display:block;color:var(--gold2)}.rule span{display:block;color:var(--muted);font-size:13px}.hidden{display:none!important}.foot{text-align:center;color:#8da397;font-size:12px;margin-top:22px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.tag{max-width:135px;text-align:center}}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="head"><div class="brand"><div class="logo">M</div><div><b>MAIMA EATS</b><small>Your Food Partner</small></div></div><div class="tag">RIDER PARTNER PORTAL</div></header>
+<h1>Rider partner registration</h1>
+<p class="sub">Sign in securely, then submit your identity and payout details for MAIMA EATS admin verification.</p>
+<div class="layout">
+<section class="panel">
+<h2>1. Account access</h2>
+<div class="grid2">
+<div><label for="email">Email address (email login)</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div>
+<div><label for="password">Password (email login)</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"></div>
+</div>
+<div class="actions"><button class="btn secondary" id="emailLogin" type="button">Sign in with email</button><button class="btn secondary" id="emailSignup" type="button">Create email account</button></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+<label for="phone">Mobile number with country code (SMS OTP)</label><input id="phone" type="tel" autocomplete="tel" placeholder="+97798XXXXXXXX">
+<div class="grid2"><div><label for="otp">SMS verification code</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter OTP"></div><div class="actions" style="align-items:end"><button class="btn secondary" id="sendOtp" type="button">Send OTP</button><button class="btn secondary" id="verifyOtp" type="button">Verify OTP</button></div></div>
+<div id="authStatus" class="status" role="status">Not signed in. Choose email/password or SMS OTP. Phone login requires Phone Auth and an SMS provider enabled in Supabase.</div>
+<div class="actions"><button class="btn secondary" id="logout" type="button">Sign out</button></div>
+<h2 style="margin-top:25px">2. Rider application</h2>
+<form id="applicationForm">
+<label for="fullName">Full legal name (must match payout account)</label><input id="fullName" required autocomplete="name" placeholder="Exact account-holder name">
+<div class="grid2">
+<div><label for="phoneNumber">Contact phone</label><input id="phoneNumber" type="tel" required placeholder="+977..."></div>
+<div><label for="provider">One payout method</label><select id="provider" required><option value="">Select one</option><option value="eSewa">eSewa</option><option value="Khalti">Khalti</option><option value="Bank / Mobile Banking QR">Bank / Mobile Banking QR</option></select></div>
+</div>
+<label for="payoutName">Payout account-holder name</label><input id="payoutName" required placeholder="Must match your real account name">
+<div class="grid2">
+<div><label for="district">District</label><input id="district" required placeholder="e.g. Surkhet"></div>
+<div><label for="municipality">Municipality / Rural municipality</label><input id="municipality" required></div>
+</div>
+<div class="grid2">
+<div><label for="ward">Ward</label><input id="ward" required inputmode="numeric"></div>
+<div><label for="area">Operating area / Tole</label><input id="area" required></div>
+</div>
+<label for="address">Full address</label><input id="address" required placeholder="Street, tole and nearby landmark">
+<div class="grid2">
+<div><label for="vehicleType">Vehicle type</label><select id="vehicleType"><option value="">Select (optional)</option><option>Motorcycle</option><option>Scooter</option><option>Bicycle</option><option>Other</option></select></div>
+<div><label for="vehicleNumber">Vehicle number</label><input id="vehicleNumber" placeholder="Optional"></div>
+</div>
+<label for="face">Clear, recognizable face photo (required, JPG/PNG/WebP, max 5 MB)</label><input id="face" type="file" accept="image/jpeg,image/png,image/webp" required>
+<label for="qr">One payout QR image (required, JPG/PNG/WebP, max 5 MB)</label><input id="qr" type="file" accept="image/jpeg,image/png,image/webp" required>
+<p class="small">Your face photo and payout QR are uploaded to the private <b>maima-rider-private</b> bucket. They are not public food images. Admin verification is required before payout details are considered verified.</p>
+<button class="btn" id="submitApplication" type="submit">Upload securely and submit application</button>
+<div id="appStatus" class="status" role="status">Sign in before submitting. This page writes to rider_applications and private Storage only.</div>
+</form>
+</section>
+<aside class="panel">
+<h2>Verification checklist</h2>
+<div class="rule"><div class="symbol">✦</div><div><b>Identity photo</b><span>A clear photo that helps the authorized team recognize the rider.</span></div></div>
+<div class="rule"><div class="symbol">◈</div><div><b>Matching payout name</b><span>Your real name and payout account-holder name must match.</span></div></div>
+<div class="rule"><div class="symbol">⌖</div><div><b>Operating location</b><span>District, municipality, ward and operating area are required.</span></div></div>
+<div class="rule"><div class="symbol">▣</div><div><b>Only one QR required</b><span>Choose eSewa, Khalti or bank/mobile banking QR.</span></div></div>
+<div class="status">Privacy note: only authenticated users can use this page. Storage policies restrict each rider to their own UID folder and allow admin access through admin_users.</div>
+<div class="status">This is the rider application frontend, not the complete customer/restaurant/rider app or MAIMA CONTROL admin dashboard. Payment transfers are not initiated by this page.</div>
+</aside>
+</div>
+<footer class="foot">© MAIMA EATS · Your Food Partner</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  'use strict';
+  // Replace both placeholders with your Supabase Project URL and publishable (anon) key.
+  // Never put a service_role or secret key in this file.
+  const SUPABASE_URL = 'https://tfifupglhnnjbnqhzvrb.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_epQ-cTMHi2jilX8XQ3vdmA_v_YxKdg-';
+  const BUCKET = 'maima-rider-private';
+  const $ = id => document.getElementById(id);
+  const authStatus = $('authStatus'), appStatus = $('appStatus'), submit = $('submitApplication');
+  let client = null;
+  const configured = !SUPABASE_URL.startsWith('PASTE_') && !SUPABASE_ANON_KEY.startsWith('PASTE_');
+  const say = (el, message, kind='') => {el.textContent=message;el.className='status '+kind;};
+  const setBusy = (busy) => {submit.disabled=busy;submit.textContent=busy?'Uploading…':'Upload securely and submit application';};
+  if (window.supabase && configured) {
+    client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    client.auth.onAuthStateChange((_event, session) => {
+      say(authStatus, session?.user ? 'Signed in: '+(session.user.email || session.user.phone || session.user.id) : 'Not signed in.');
+    });
+    client.auth.getSession().then(({data}) => {
+      if(data.session) say(authStatus,'Signed in: '+(data.session.user.email || data.session.user.phone || data.session.user.id),'good');
+    });
+  } else {
+    say(authStatus,'Setup required: add your Supabase Project URL and publishable/anon key in this HTML file before use. Do not use a secret/service_role key.','bad');
+  }
+  const needClient = () => {if(!client) throw new Error('Supabase is not configured. Add the Project URL and publishable/anon key in this HTML file.');};
+  $('emailLogin').onclick = async () => {try{needClient();const {error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;say(authStatus,'Email sign-in successful.','good')}catch(e){say(authStatus,e.message,'bad')}};
+  $('emailSignup').onclick = async () => {try{needClient();const {data,error}=await client.auth.signUp({email:$('email').value.trim(),password:$('password').value});if(error)throw error;say(authStatus,data.session?'Account created and signed in.':'Account created. Check your email for the confirmation link, then sign in.','good')}catch(e){say(authStatus,e.message,'bad')}};
+  $('sendOtp').onclick = async () => {try{needClient();const phone=$('phone').value.trim();if(!phone)throw new Error('Enter a phone number including country code, e.g. +977…');const {error}=await client.auth.signInWithOtp({phone});if(error)throw error;say(authStatus,'OTP requested. Check your SMS.','good')}catch(e){say(authStatus,e.message,'bad')}};
+  $('verifyOtp').onclick = async () => {try{needClient();const phone=$('phone').value.trim(),token=$('otp').value.trim();if(!phone||!token)throw new Error('Enter phone number and OTP.');const {error}=await client.auth.verifyOtp({phone,token,type:'sms'});if(error)throw error;say(authStatus,'Phone verified and signed in.','good')}catch(e){say(authStatus,e.message,'bad')}};
+  $('logout').onclick = async () => {try{needClient();const {error}=await client.auth.signOut();if(error)throw error;say(authStatus,'Signed out.')}catch(e){say(authStatus,e.message,'bad')}};
+  function ext(file){const m=(file.name.split('.').pop()||'jpg').toLowerCase();return ['jpg','jpeg','png','webp'].includes(m)?m:'jpg';}
+  async function uploadPrivate(userId, folder, file){
+    if(!file) throw new Error('Both required images must be selected.');
+    if(file.size>5*1024*1024) throw new Error(file.name+' is larger than 5 MB.');
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error(file.name+' must be JPG, PNG or WebP.');
+    const path=userId+'/'+folder+'/'+crypto.randomUUID()+'.'+ext(file);
+    const {error}=await client.storage.from(BUCKET).upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
+    if(error) throw error;
+    return path;
+  }
+  $('applicationForm').addEventListener('submit', async e => {
+    e.preventDefault();setBusy(true);
+    const uploaded=[];
+    try{
+      needClient();
+      const {data:{user},error:authError}=await client.auth.getUser();
+      if(authError)throw authError;
+      if(!user)throw new Error('Please sign in first.');
+      const face=$('face').files[0],qr=$('qr').files[0];
+      const facePath=await uploadPrivate(user.id,'face',face);uploaded.push(facePath);
+      const qrPath=await uploadPrivate(user.id,'payout-qr',qr);uploaded.push(qrPath);
+      const application={
+        user_id:user.id,
+        full_name:$('fullName').value.trim(),
+        phone:$('phoneNumber').value.trim(),
+        address:$('address').value.trim(),
+        vehicle_type:$('vehicleType').value||null,
+        vehicle_number:$('vehicleNumber').value.trim()||null,
+        status:'pending',
+        face_photo_path:facePath,
+        payout_account_name:$('payoutName').value.trim(),
+        payout_provider:$('provider').value,
+        payout_qr_path:qrPath,
+        district:$('district').value.trim(),
+        municipality:$('municipality').value.trim(),
+        ward:$('ward').value.trim(),
+        operating_area:$('area').value.trim()
+      };
+      const {data:existing,error:readError}=await client.from('rider_applications').select('id,status').eq('user_id',user.id).maybeSingle();
+      if(readError)throw readError;
+      let result;
+      if(existing){
+        if(existing.status!=='pending')throw new Error('Your application is already '+existing.status+'. Contact MAIMA EATS support if you need a correction.');
+        result=await client.from('rider_applications').update(application).eq('id',existing.id).select('id').single();
+      }else{
+        result=await client.from('rider_applications').insert(application).select('id').single();
+      }
+      if(result.error)throw result.error;
+      say(appStatus,'Application submitted successfully. Your application is pending admin review. Keep your payout details ready for verification.','good');
+      $('face').value='';$('qr').value='';
+    }catch(err){
+      if(client && uploaded.length){try{await client.storage.from(BUCKET).remove(uploaded)}catch(_ignored){}}
+      say(appStatus,err.message||'Something went wrong. Please try again.','bad');
+    }finally{setBusy(false);}
+  });
+})();
+</script>
+</body>
+</html>

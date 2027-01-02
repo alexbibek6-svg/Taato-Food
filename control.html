@@ -16,7 +16,7 @@ input,select,textarea{width:100%;background:#07170f;border:1px solid #345342;col
 </style>
 </head>
 <body>
-<header><div><div class="brand">MAIMA CONTROL</div><small>PRIVATE SUPER ADMIN · MASTER FRONTEND DEMO</small></div><div class="right"><span class="pill warn">DEMO MODE</span><button class="secondary small" onclick="showPage('settings')">⚙ Settings</button></div></header>
+<header><div><div class="brand">MAIMA CONTROL</div><small>PRIVATE SUPER ADMIN · LIVE DATA CONSOLE</small></div><div class="right"><span class="pill">SECURE LOGIN</span><button class="secondary small" onclick="showPage('settings')">⚙ Settings</button></div></header>
 <div class="layout">
 <aside><div class="group">COMMAND CENTER</div><nav id="nav">
 <button class="active" data-page="overview" onclick="showPage('overview')">▦ Overview</button>
@@ -36,8 +36,8 @@ input,select,textarea{width:100%;background:#07170f;border:1px solid #345342;col
 <button data-page="media" onclick="showPage('media')">▧ Private Media</button>
 <button data-page="audit" onclick="showPage('audit')">☷ Audit Logs</button>
 <button data-page="settings" onclick="showPage('settings')">⚙ Settings</button>
-</nav><p class="tiny">MAIMA EATS · Nepal<br>Admin preview build</p></aside>
-<main><div class="demo"><b>Preview only:</b> All records below are sample/demo data. Buttons demonstrate frontend behavior in this browser only. No real order, approval, payout, push notification, or payment is sent. Backend integration is the next mission after preview.</div><section id="content"></section></main>
+</nav><p class="tiny">MAIMA EATS · Nepal<br>Secure admin console</p></aside>
+<main><section id="content"></section></main>
 </div>
 <div id="modalroot"></div><div id="toast" class="toast hide"></div>
 <script>
@@ -111,9 +111,14 @@ render();
 </script>
 
 <!-- MAIMA_SUPABASE_BACKEND_V1: authenticated, read-only live data integration -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-(function(){
+(async function(){
+ try {
+  if(!window.supabase?.createClient){await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://unpkg.com/@supabase/supabase-js@2";s.onload=()=>window.supabase?.createClient?resolve():reject(new Error("Supabase library did not initialize"));s.onerror=()=>reject(new Error("Could not load Supabase library. Check internet connection and reload."));document.head.appendChild(s);});}
+ } catch(loadError) {
+  const gate=document.createElement("div");gate.style.cssText="position:fixed;inset:0;z-index:999999;background:#07130f;color:#f5f7f4;display:grid;place-items:center;padding:24px;font:16px system-ui";gate.innerHTML="<div style=\"max-width:420px;background:#10231b;border:1px solid #496657;border-radius:16px;padding:22px\"><h2 style=\"color:#e4bd68\">MAIMA CONTROL</h2><p>Secure login could not start.</p><p style=\"color:#e4bd68\">"+String(loadError.message).replace(/[&<>]/g,"")+"</p><button onclick=\"location.reload()\" style=\"padding:12px;background:#e4bd68;border:0;border-radius:8px\">Reload</button></div>";document.body.appendChild(gate);return;
+ }
  const SUPABASE_URL='https://tfifupglhnnjbnqhzvrb.supabase.co';
  const SUPABASE_PUBLISHABLE_KEY='sb_publishable_epQ-cTMHi2jilX8XQ3vdmA_v_YxKdg-tfifupglhnnjbnqhzvrb';
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);

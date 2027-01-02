@@ -120,7 +120,7 @@ render();
   const gate=document.createElement("div");gate.style.cssText="position:fixed;inset:0;z-index:999999;background:#07130f;color:#f5f7f4;display:grid;place-items:center;padding:24px;font:16px system-ui";gate.innerHTML="<div style=\"max-width:420px;background:#10231b;border:1px solid #496657;border-radius:16px;padding:22px\"><h2 style=\"color:#e4bd68\">MAIMA CONTROL</h2><p>Secure login could not start.</p><p style=\"color:#e4bd68\">"+String(loadError.message).replace(/[&<>]/g,"")+"</p><button onclick=\"location.reload()\" style=\"padding:12px;background:#e4bd68;border:0;border-radius:8px\">Reload</button></div>";document.body.appendChild(gate);return;
  }
  const SUPABASE_URL='https://tfifupglhnnjbnqhzvrb.supabase.co';
- const SUPABASE_PUBLISHABLE_KEY='sb_publishable_epQ-cTMHi2jilX8XQ3vdmA_v_YxKdg-tfifupglhnnjbnqhzvrb';
+ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_63K7hFW8E71XtYvka1aT4A_-reL6DG_';
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
  const overlay=document.createElement('div');
  overlay.id='maimaAuthGate';

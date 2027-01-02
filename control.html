@@ -123,8 +123,8 @@ render();
  const SUPABASE_URL='https://tfifupglhnnjbnqhzvrb.supabase.co';
  const SUPABASE_PUBLISHABLE_KEY='sb_publishable_63K7hFW8E71XtYvka1aT4A_-reL6DG_';
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
- const state=window.state;
- if(!state) throw new Error('Dashboard state did not initialize. Please reload the page.');
+ const dashboardState=window.state;
+ if(!dashboardState) throw new Error('Dashboard state did not initialize. Please reload the page.');
  const overlay=document.createElement('div');
  overlay.id='maimaAuthGate';
  overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:#07130f;display:grid;place-items:center;padding:20px';
@@ -154,17 +154,17 @@ render();
   const failures=jobs.map((x,i)=>x.status==='rejected'?names[i]+': '+x.reason.message:null).filter(Boolean);
   const get=i=>jobs[i].status==='fulfilled'?jobs[i].value:[];
   const money=n=>'NPR '+Number(n||0).toLocaleString('en-IN');
-  state.orders=get(0).map(o=>({id:o.id,customer:o.customer_name||'Customer',restaurant:(get(1).find(x=>x.id===o.restaurant_id)||{}).name||'Restaurant',rider:(get(3).find(x=>x.user_id===o.rider_id)||{}).rider_name||'Unassigned',riderId:o.rider_id||null,riderBonusEligible:o.rider_bonus_eligible!==false,food:Number(o.food_amount||0),delivery:Number(o.delivery_charge||0),total:Number(o.total||0),payment:o.payment_method||'—',paymentStatus:o.payment_status||'—',status:o.status||o.delivery_status||'Unknown',date:o.created_at?new Date(o.created_at).toLocaleString():'—'}));
-  state.restaurants=get(1).map(x=>{const app=get(2).find(a=>a.restaurant_id===x.id);return {id:x.id,name:x.name||'Restaurant',owner:app?.owner_name||'—',ownerPhotoPath:app?.owner_photo_path||'',area:x.address||'—',status:app?.status||'Approved',qr:x.payout_qr_path?'Private QR stored':'Missing'};});
-  state.apps=[
+  dashboardState.orders=get(0).map(o=>({id:o.id,customer:o.customer_name||'Customer',restaurant:(get(1).find(x=>x.id===o.restaurant_id)||{}).name||'Restaurant',rider:(get(3).find(x=>x.user_id===o.rider_id)||{}).rider_name||'Unassigned',riderId:o.rider_id||null,riderBonusEligible:o.rider_bonus_eligible!==false,food:Number(o.food_amount||0),delivery:Number(o.delivery_charge||0),total:Number(o.total||0),payment:o.payment_method||'—',paymentStatus:o.payment_status||'—',status:o.status||o.delivery_status||'Unknown',date:o.created_at?new Date(o.created_at).toLocaleString():'—'}));
+  dashboardState.restaurants=get(1).map(x=>{const app=get(2).find(a=>a.restaurant_id===x.id);return {id:x.id,name:x.name||'Restaurant',owner:app?.owner_name||'—',ownerPhotoPath:app?.owner_photo_path||'',area:x.address||'—',status:app?.status||'Approved',qr:x.payout_qr_path?'Private QR stored':'Missing'};});
+  dashboardState.apps=[
    ...get(2).map(x=>({id:x.id,type:'Restaurant',name:x.restaurant_name||'Restaurant',person:x.owner_name||'—',area:x.address||'—',status:x.status||'Pending',qr:x.payout_qr_path?'Uploaded':'Missing',photoPath:x.owner_photo_path||''})),
    ...get(4).map(x=>({id:x.id,type:'Rider',name:x.full_name||'Rider',person:x.full_name||'—',area:x.operating_area||x.address||'—',status:x.status||'Pending',qr:x.payout_qr_path?'Uploaded':'Missing'}))
   ];
-  state.riders=get(3).map(x=>{const done=get(0).filter(o=>o.rider_id===x.user_id&&String(o.status||o.delivery_status||'').toLowerCase()==='delivered'&&o.rider_bonus_eligible!==false).length;return {id:x.user_id,name:x.rider_name||'Rider',phone:x.phone_number||'—',area:x.operating_area||x.municipality||'—',deliveries:done,bonus:done*5,status:x.payout_details_verified?'Payout verified':'Profile loaded',payoutProvider:x.payout_provider||'—',payoutVerified:x.payout_details_verified===true,qr:x.payout_qr_path?'Private QR stored':'Missing',photoPath:x.face_photo_path||''};});
-  state.splits=get(5).map(x=>({order:x.order_id,food:x.food_amount,commission:x.admin_commission,owner:x.owner_amount,delivery:x.delivery_charge,rider:x.rider_amount}));
-  state.cod=get(6).map(x=>({id:x.id,rider:x.rider_id||'—',amount:x.deposit_amount,proof:x.deposit_reference||x.deposit_method||'—',status:x.verification_status||'Pending'}));
-  state.settlements=get(7).map(x=>({id:x.id,payee:x.recipient_type||'Recipient',type:x.payout_provider||'Payout',amount:x.amount,status:x.payout_status||'Pending'}));
-  state.wallet=get(8).map(x=>({id:x.id,rider:x.rider_id,amount:x.amount,type:x.transaction_type,description:x.description,date:x.created_at}));
+  dashboardState.riders=get(3).map(x=>{const done=get(0).filter(o=>o.rider_id===x.user_id&&String(o.status||o.delivery_status||'').toLowerCase()==='delivered'&&o.rider_bonus_eligible!==false).length;return {id:x.user_id,name:x.rider_name||'Rider',phone:x.phone_number||'—',area:x.operating_area||x.municipality||'—',deliveries:done,bonus:done*5,status:x.payout_details_verified?'Payout verified':'Profile loaded',payoutProvider:x.payout_provider||'—',payoutVerified:x.payout_details_verified===true,qr:x.payout_qr_path?'Private QR stored':'Missing',photoPath:x.face_photo_path||''};});
+  dashboardState.splits=get(5).map(x=>({order:x.order_id,food:x.food_amount,commission:x.admin_commission,owner:x.owner_amount,delivery:x.delivery_charge,rider:x.rider_amount}));
+  dashboardState.cod=get(6).map(x=>({id:x.id,rider:x.rider_id||'—',amount:x.deposit_amount,proof:x.deposit_reference||x.deposit_method||'—',status:x.verification_status||'Pending'}));
+  dashboardState.settlements=get(7).map(x=>({id:x.id,payee:x.recipient_type||'Recipient',type:x.payout_provider||'Payout',amount:x.amount,status:x.payout_status||'Pending'}));
+  dashboardState.wallet=get(8).map(x=>({id:x.id,rider:x.rider_id,amount:x.amount,type:x.transaction_type,description:x.description,date:x.created_at}));
   window.maimaSupabase=client;
   window.maimaAdminSession=session;
   overlay.remove();
@@ -177,7 +177,7 @@ render();
   try{
    const {data,error}=await client.auth.signInWithPassword({email:document.getElementById('maimaEmail').value.trim(),password:document.getElementById('maimaPassword').value});
    if(error)throw error;await start(data.session);
-  }catch(err){msg(err.message||'Sign in failed.');}
+  }catch(err){msg((err&&err.stack?err.stack:err.message||'Sign in failed.').toString().slice(0,700));}
   finally{if(document.body.contains(b)){b.disabled=false;b.textContent='Sign in securely';}}
  });
  client.auth.getSession().then(({data})=>{if(data.session)start(data.session).catch(e=>msg(e.message));});

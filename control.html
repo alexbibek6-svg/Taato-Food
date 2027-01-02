@@ -167,9 +167,7 @@ render();
   dashboardState.wallet=get(8).map(x=>({id:x.id,rider:x.rider_id,amount:x.amount,type:x.transaction_type,description:x.description,date:x.created_at}));
   window.maimaSupabase=client;
   window.maimaAdminSession=session;
-  render();
-  overlay.remove();
-  if(failures.length)toast('Some live tables could not load: '+failures.join(' | '));
+  try{window.render();const contentNode=document.getElementById('content');if(!contentNode||!contentNode.innerHTML.trim())throw new Error('Dashboard render returned empty content.');overlay.remove();if(failures.length)toast('Some live tables could not load: '+failures.join(' | '));else toast('Live database connected · read-only monitoring');}catch(renderError){const contentNode=document.getElementById('content');if(contentNode)contentNode.innerHTML='<div class="notice" style="margin:20px">Dashboard display error: '+String(renderError&&renderError.message||renderError).replace(/[&<>]/g,'')+'. Please share this message.</div>';msg('Dashboard display error: '+String(renderError&&renderError.message||renderError));throw renderError;}
   else toast('Live database connected · read-only monitoring');
  }
  document.getElementById('maimaLoginForm').addEventListener('submit',async e=>{

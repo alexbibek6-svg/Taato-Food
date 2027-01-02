@@ -123,6 +123,8 @@ render();
  const SUPABASE_URL='https://tfifupglhnnjbnqhzvrb.supabase.co';
  const SUPABASE_PUBLISHABLE_KEY='sb_publishable_63K7hFW8E71XtYvka1aT4A_-reL6DG_';
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+ const state=window.state;
+ if(!state) throw new Error('Dashboard state did not initialize. Please reload the page.');
  const overlay=document.createElement('div');
  overlay.id='maimaAuthGate';
  overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:#07130f;display:grid;place-items:center;padding:20px';

@@ -132,8 +132,9 @@ render();
  async function start(session){
   msg('Checking active administrator access…');
   const uid=session.user.id;
-  const {data:admin,error}=await client.from('maima_control_admins').select('user_id,is_active').eq('user_id',uid).eq('is_active',true).maybeSingle();
-  if(error||!admin){await client.auth.signOut();throw new Error('This account is not an active MAIMA Control admin.');}
+  const {data:isAdmin,error:adminError}=await client.rpc('maima_control_is_admin');
+  if(adminError){throw new Error('Admin verification could not run: '+adminError.message);}
+  if(isAdmin!==true){await client.auth.signOut();throw new Error('This signed-in user is not an active MAIMA Control admin (UID: '+uid+').');}
   msg('Loading live database records…');
   const jobs=await Promise.allSettled([
    loadTable('orders'),loadTable('restaurants'),loadTable('restaurant_applications'),

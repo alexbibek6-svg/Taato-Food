@@ -43,7 +43,7 @@ input,select,textarea{width:100%;background:#07170f;border:1px solid #345342;col
 <script>
 const $=id=>document.getElementById(id);
 let page='overview', selectedAudience=['Customers','Restaurant Partners','Riders'];
-const state={
+var state={
 orders:[
 {id:'MM-1001',customer:'Sita K.',restaurant:'Himal Momo House',rider:'Ramesh B.',food:480,delivery:50,total:530,payment:'eSewa',status:'Delivered',date:'2027-01-02'},
 {id:'MM-1002',customer:'Aarav P.',restaurant:'Surkhet Kitchen',rider:'Unassigned',food:320,delivery:35,total:355,payment:'COD',status:'Preparing',date:'2027-01-02'},
@@ -167,8 +167,8 @@ render();
   dashboardState.wallet=get(8).map(x=>({id:x.id,rider:x.rider_id,amount:x.amount,type:x.transaction_type,description:x.description,date:x.created_at}));
   window.maimaSupabase=client;
   window.maimaAdminSession=session;
-  overlay.remove();
   render();
+  overlay.remove();
   if(failures.length)toast('Some live tables could not load: '+failures.join(' | '));
   else toast('Live database connected · read-only monitoring');
  }

@@ -59,6 +59,7 @@ wallet:[{rider:'Ramesh B.',delivery:3200,bonus:320,deduction:352,net:3168,status
 campaigns:[{id:'NT-01',en:'Order confirmed',ne:'अर्डर पुष्टि भयो',msgEn:'Your order has been confirmed.',msgNe:'तपाईंको अर्डर पुष्टि भएको छ।',aud:['Customers'],status:'Draft',when:'Not scheduled'}],
 audit:[{time:'2027-01-02 09:30',action:'Admin preview opened',target:'Dashboard',actor:'Super Admin'},{time:'2027-01-02 09:15',action:'Sample settlement reviewed',target:'SET-01',actor:'Demo'}]
 };
+window.state=state; // Share dashboard state with the separate Supabase authentication script.
 const money=n=>'NPR '+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
 function toast(t){$('toast').textContent=t;$('toast').classList.remove('hide');setTimeout(()=>$('toast').classList.add('hide'),2600)}
 function showPage(p){page=p;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));render()}
